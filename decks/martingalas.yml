@@ -1,0 +1,13 @@
+title: "Sesión 1: Martingalas"
+description: |
+  Una introducción al **cálculo estocástico**.
+
+  - Esperanza condicional, elemental y como proyección.
+  - σ-álgebras, filtraciones y martingalas.
+  - Tiempos de parada y muestreo opcional de Doob.
+  - Aplicaciones brownianas.
+category: "Cálculo Estocástico"
+tags: [martingalas, probabilidad, "movimiento browniano"]
+date: 2026-12-23
+download: false
+transcript: false

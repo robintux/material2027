@@ -1,0 +1,13 @@
+title: "Sesión 2: Cálculo de Itô"
+description: |
+  Una introducción al **cálculo estocástico**.
+
+  - De la integral de Riemann a la de Itô.
+  - Transformadas de martingala y martingalas locales.
+  - La integral y la fórmula de Itô.
+  - Aplicaciones: ruina con deriva y fórmula de Tanaka.
+category: "Cálculo Estocástico"
+tags: ["cálculo de Itô", probabilidad, "movimiento browniano"]
+date: 2026-12-23
+download: false
+transcript: false

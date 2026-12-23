@@ -100,7 +100,8 @@ def build_deck(pdf, used):
         for img in images:
             shutil.copy(img, folder / img.name)
         n = len(images)
-        text = (pdf / "texto.txt").read_text(encoding="utf-8").split("\f")[:n]
+        txt = pdf / "texto.txt"
+        text = txt.read_text(encoding="utf-8").split("\f")[:n] if txt.exists() else []
     else:
         n = render(pdf, folder)
         text = run("pdftotext", "-layout", "-enc", "UTF-8", str(pdf), "-").split("\f")[:n]
