@@ -1,0 +1,1468 @@
+                                                            |0⟩
+
+
+Fundamentos                                                       |ψ⟩
+
+
+matemáticos de la
+computación cuántica
+Una lectura desde el álgebra lineal, con la convención de
+Qiskit
+
+
+                                                            |1⟩
+
+
+Abraham Zamudio
+¿Es este estado un producto?
+
+           |ψ⟩ = √1 |00⟩ + |01⟩ + |11⟩
+                                         
+                   3                                       Álgebra lineal
+¿Existen |a⟩, |b⟩ ∈ Ã2 tales que |ψ⟩ = |a⟩ ⊗ |b⟩ ?         ¿Tiene C rango uno?
+Ordene las cuatro amplitudes en una matriz:
+                                                           Física
+             1 1       1
+                          
+                               filas: q 1
+         C =√                                              ¿Está entrelazado el par de qubits?
+              3 0      1       columnas: q 0
+
+                                                          Son la misma pregunta. En el bloque 6
+                                                          la responderemos y además mediremos
+                                                          cuánto entrelazamiento hay.
+
+
+
+
+                                               Apertura                                          1
+Tesis: cada noción cuántica es un objeto de álgebra lineal
+    Noción cuántica                    Objeto matemático
+
+1   Estado de un qubit                 vector unitario de Ã2 , módulo una fase
+2   Amplitud y probabilidad            producto interno y cuadrado de su módulo
+3   Compuerta, observable, medición    operador unitario, hermítico, familia de proyectores
+4   Evolución temporal                 exponencial e − it K vía el teorema espectral
+5   Varios qubits                      producto tensorial de espacios
+6   Entrelazamiento                    rango mayor que uno (valores singulares)
+7   Ruido, subsistemas                 matriz positiva de traza uno y traza parcial
+
+El número indica el bloque en que se demuestra cada equivalencia.
+
+
+
+
+                                               Apertura                                       2
+Ruta de la charla
+
+                                                      pausa
+
+          1           2          3           4                         5               6             7
+   0:05        0:25       0:40       1:00           1:30      1:40             2:10           2:35       2:55
+
+
+
+Primera parte: un sistema                                    Segunda parte: varios sistemas
+1. De la norma ℓ 1 a la norma ℓ 2                            5. Producto tensorial al estilo de Qiskit
+2. Espacios de Hilbert y notación de Dirac                   6. SVD y entrelazamiento
+3. Operadores y medición                                     7. Estados mixtos y ruido
+4. Teorema espectral y evolución
+
+Seis ejercicios de dos o tres minutos, resueltos en pantalla, marcan el ritmo.
+
+
+
+
+                                                  Apertura                                                      3
+Convenciones que usaremos siempre
+
+ Matemáticas                                                Qiskit (little-endian)
+   Dimensión finita sobre Ã; índices desde 0.                q 0 es el cable superior y el bit menos
+   ⟨ϕ|ψ⟩ es antilineal en ϕ y lineal en ψ .                  significativo.
+           T
+   A† = A ; positivo significa ⟨ψ |A|ψ⟩ ≥ 0                  Los kets se leen |q n −1 · · · q 1 q 0 ⟩ .
+   para todo ψ .                                             El factor de q 0 va a la derecha en todo
+   K denota el generador hamiltoniano; H ,                   producto tensorial.
+   la compuerta de Hadamard.
+
+Cuidado al consultar libros. Nielsen y Chuang, y buena parte de la literatura, ponen el primer qubit a la
+izquierda. Los estados simétricos no cambian; las matrices de CNOT, sí.
+
+
+
+
+                                                 Apertura                                                   4
+De la norma ℓ 1 a la norma ℓ 2
+
+
+
+
+                                                                 1
+¿Qué cambia si conservamos la suma de cuadrados en lugar de la
+suma?
+La probabilidad ya era álgebra lineal
+                      Probabilístico                                 Cuántico
+
+Estado                p ∈ Òn , p j ≥ 0                               ψ ∈ Ãn
+Se conserva           ∥p ∥ 1 = j p j = 1                             ∥ψ ∥ 22 =                    2 =1
+                              Í                                                     Í
+                                                                                        j |ψj |
+Operación             p ↦→ M p , M estocástica por columnas          ψ ↦→ U ψ , U unitaria
+Se mide j             con probabilidad p j                           con probabilidad |ψj | 2
+Después de medir      p ↦→ e j                                       ψ ↦→ e j (salvo una fase)
+
+ Lectura
+ La teoría cuántica de dimensión finita es una probabilidad generalizada: vectores de norma ℓ 2 y las
+ transformaciones lineales que la conservan.
+
+
+
+
+                                                1. De la norma ℓ 1 a la norma ℓ 2                        5
+¿Qué matrices conservan la norma ℓ 2 ?
+
+ Proposición
+ Para A ∈ M n (Ã) :   ∥Aψ ∥ = ∥ψ ∥ para todo ψ ⇐⇒ A† A = I .
+Demostración. (⇐) ∥Aψ ∥ 2 = ⟨ψ |A† A|ψ⟩ = ⟨ψ |ψ⟩ .
+(⇒) La norma determina el producto interno por polarización:
+                                              3
+                                 ⟨ϕ|ψ⟩ = 14          i −k ∥ϕ + ik ψ ∥ 2 .
+                                              Õ
+
+                                              k =0
+Si A conserva normas, conserva productos internos: ⟨ϕ|A† A|ψ⟩ = ⟨ϕ|ψ⟩ para todo ϕ, ψ . Luego
+A† A = I .                                                                                 □
+
+ ¿Por qué p = 2?
+                                                           p
+ Para 1 ≤ p ≤ ∞, p , 2, las isometrías lineales de ℓ n son solo permutaciones con fases
+ (Banach–Lamperti). Únicamente ℓ 2 admite un grupo continuo de simetrías que mezcla
+ coordenadas.
+
+
+                                               1. De la norma ℓ 1 a la norma ℓ 2           6
+La interferencia es la cancelación de amplitudes
+Moneda justa, dos veces                                  Hadamard, dos veces
+                    1   1                                                               1   1
+                                                                                            
+       M = 12               ,   M =M    2                             H = √1                     ,          H2 = I
+                    1   1                                                   2           1   −1
+
+                                    1                                                                  √1
+                                    2                                                                    2
+                1          0                0                                       √1        0                0
+                2                                                                     2
+
+         0                                                               0
+                1
+                2          1                1                                       √1        1                 1
+                                1                                                     2
+                                2                                                                    − √1
+                                                                                                        2
+
+
+             Pr (1) = 14 + 14 = 12                                      amplitud de 1 : 21 − 12 = 0
+Las probabilidades solo se acumulan; las amplitudes pueden anularse. Un algoritmo cuántico
+organiza esa cancelación sobre las respuestas incorrectas.
+
+
+                                                1. De la norma ℓ 1 a la norma ℓ 2                                    7
+¿Por qué números complejos?
+Pedimos que toda evolución admita una mitad: dado U , debe existir V admisible con V 2 = U .
+
+ Sobre Ò: falla                                            Sobre Ã: siempre se puede
+ Z =    1 0∈ O (2) no tiene raíz
+               
+        0 −1                                                              S=       10
+                                                                                             ,   S2 = Z .
+                                                                                         
+                                                                                   0 i
+ cuadrada en O (2) , pues
+                                                           En general, U = eiK con K hermítico y
+         det Z = −1 , ( det V ) 2 = 1.
+                                                           basta tomar V = eiK /2 . U (n) es conexo.
+ O (n) tiene dos componentes conexas.
+
+Consecuencia práctica. Para todo ε > 0 existe m tal que U = ( eiK /m ) m con ∥ eiK /m − I ∥ < ε .
+Aproximar cualquier compuerta se reduce a aproximar las cercanas a la identidad.
+
+
+
+
+                                               1. De la norma ℓ 1 a la norma ℓ 2                            8
+El qubit es un punto de la esfera ÃP 1  S 2
+
+       |ψ⟩ = α |0⟩ + β |1⟩,      |α | 2 + |β | 2 = 1
+                                                                                                   z
+Los vectores unitarios forman S 3 ⊂ Ã2 . Como eiγ |ψ⟩                                        |0⟩
+y |ψ⟩ dan las mismas probabilidades en toda
+                                                                                                           |ψ ⟩
+medición, el espacio de estados es
+               S 3 /U (1) = ÃP 1  S 2 .
+                                                                                                       θ
+
+Con la fase fijada para que α ≥ 0:                                                                                         y
+                                                                                                                  | + i⟩
+            |ψ⟩ = cos θ2 |0⟩ + eiϕ sen θ2 |1⟩                                          |+⟩
+                                                                                                       ϕ
+El ángulo se duplica: vectores ortogonales de Ã2 son                               x
+antípodas en la esfera.
+                                                                                             |1⟩
+
+
+
+
+                                                   1. De la norma ℓ 1 a la norma ℓ 2                                           9
+Ejercicio 1: la frontera entre lo clásico y lo cuántico
+
+ Para resolver en dos minutos
+ Caracterice las matrices que son a la vez estocásticas por columnas y unitarias. ¿Qué
+ operaciones clásicas son también cuánticas?
+
+Solución. Sea u j k ≥ 0 la entrada de una columna k . Se cumplen a la vez
+                                                                   u j2k = 1.
+                                 Õ                           Õ
+                                      uj k = 1      y
+                                  j                            j
+Restando, j u j k (1 − u j k ) = 0, con todos los sumandos no negativos. Por tanto, u j k ∈ {0, 1} y
+           Í
+cada columna tiene un único 1. Como U es invertible, es una matriz de permutación.
+
+ Interpretación
+ Las operaciones comunes son exactamente las clásicas reversibles: X , CNOT, SWAP y Toffoli
+ pertenecen a esta clase. La ventaja cuántica exige salir de ella.
+
+
+
+                                                 1. De la norma ℓ 1 a la norma ℓ 2                     10
+Espacios de Hilbert y notación
+de Dirac
+
+
+
+
+                                                                  2
+¿Por qué los físicos parten el producto interno en dos mitades?
+Bras y kets: el teorema de Riesz hecho notación
+
+ Riesz, en dimensión finita
+ Para todo funcional lineal f : H → Ã existe un único ϕ ∈ H tal que f (ψ) = ⟨ϕ|ψ⟩ .
+
+  Ket |ψ⟩ : el vector, una columna.                               Ejemplo
+                                                                                    1
+                                                                                    
+  Bra ⟨ϕ| : el funcional ⟨ϕ|·⟩ , una fila                              |ψ⟩ = √1         =⇒ ⟨ψ | = √1 1 −i
+                                                                                                            
+  conjugada.                                                                   2    i                  2
+
+                                                                              ⟨ψ |ψ⟩ = 12 1 + (−i) ( i) = 1
+                                                                                                       
+  La correspondencia H → H ∗ es biyectiva y
+  antilineal:                                                     Sin conjugar se obtendría 21 (1 + i2 ) = 0: un
+                                = ᾱ ⟨ψ | + β¯ ⟨ϕ|
+                           †
+           α |ψ⟩ + β |ϕ⟩                                          vector no nulo de «longitud» cero.
+
+
+
+
+                                                     2. Espacios de Hilbert y notación de Dirac                    11
+La notación calcula por asociatividad
+Expresión        Dimensiones             Tipo                                     Lectura
+
+⟨ϕ|ψ⟩             (1×n) (n×1)            escalar                                  amplitud de ψ hacia ϕ
+|ψ⟩⟨ϕ|            (n×1) (1×n)            operador de rango uno                    lleva ϕ a ψ
+⟨ϕ|A|ψ⟩           (1×n) (n×n)(n×1)       escalar                                  entrada de matriz de A
+|ψ⟩⟨ψ |           (n×1) (1×n)            proyector ortogonal                      el estado, ya sin fase global
+
+ Una cuenta típica
+                           |ψ⟩⟨ϕ| |χ⟩ = |ψ⟩ ⟨ϕ|χ⟩,          tr A|ψ⟩⟨ϕ| = ⟨ϕ|A|ψ⟩
+                                                                          
+
+
+Rápido: ¿cuánto vale ⟨+|Z |+⟩ ? Como Z |+⟩ = |−⟩ , resulta ⟨+|−⟩ = 0.
+
+
+
+
+                                                   2. Espacios de Hilbert y notación de Dirac                     12
+Insertar la identidad: la herramienta más usada
+ Resolución de la identidad                                          Õ
+ {|e k ⟩} es base ortonormal de H ⇐⇒ ⟨e j |e k ⟩ = δj k y                  |e k ⟩⟨e k | = I .
+                                                                       k
+                               Õ
+Coordenadas             |ψ⟩ =        |e k ⟩⟨e k |ψ⟩
+                            Õ    k
+Matriz                  A=        ⟨e j |A|e k ⟩ |e j ⟩⟨e k |
+                            jÕ,k
+Cambio de base          V =        |fk ⟩⟨e k | es unitario y lleva e k a fk
+                               k
+
+ Hadamard es un cambio de base
+ H = |+⟩⟨0| + |−⟩⟨1| , con |±⟩ = √1 (|0⟩ ± |1⟩) . En Qiskit, medir en la base {|+⟩, |−⟩} es aplicar
+                                   2
+ H y luego medir en la base computacional.
+
+
+
+                                                  2. Espacios de Hilbert y notación de Dirac          13
+Cauchy–Schwarz garantiza que la probabilidad no pasa de uno
+
+ Desigualdad
+ Si ∥ϕ∥ = 1, entonces |⟨ϕ|ψ⟩| 2 ≤ ∥ψ ∥ 2 , con igualdad si y solo si |ψ⟩ ∈ Ã|ϕ⟩ .
+
+Demostración. Sea P = |ϕ⟩⟨ϕ| . Por Pitágoras,
+                   ∥ψ ∥ 2 = ∥P ψ ∥ 2 + ∥ (I − P )ψ ∥ 2 ≥ ∥P ψ ∥ 2 = |⟨ϕ|ψ⟩| 2 .              □
+
+
+
+ Significado                                               En la esfera de Bloch
+ |⟨ϕ|ψ⟩| 2 ∈ [0, 1] es la probabilidad de                  Si Θ es el ángulo entre los vectores de
+ que ψ pase la prueba «¿es usted ϕ ?».                     Bloch,
+                                                                       |⟨ϕ|ψ⟩| 2 = cos2 Θ2 .
+
+
+
+
+                                                2. Espacios de Hilbert y notación de Dirac           14
+Fase global y fase relativa
+
+ Global: inobservable                        from qiskit.quantum_info import Statevector
+   iγ                                        import numpy as np
+ e |ψ⟩ ∼ |ψ⟩ , porque |ψ⟩⟨ψ | no
+ cambia.                                     mas   = Statevector.from_label("+")
+                                             menos = Statevector.from_label("-")
+ Relativa: observable
+                                             mas.inner(menos)                            # 0: ortogonales
+ |+⟩ y |−⟩ difieren en el signo de una       mas == np.exp(0.7j) * mas                   # False: otro vector
+ componente y son ortogonales.               mas.equiv(np.exp(0.7j) * mas)               # True: mismo rayo
+                                             mas.equiv(menos)                            # False
+Advertencia. La fase global de una
+compuerta sí importa cuando esa compuerta
+se controla (bloque 4).
+
+
+
+
+                                            2. Espacios de Hilbert y notación de Dirac                          15
+Operadores y medición
+
+
+
+
+                                                              3
+¿Qué clase de operador describe una compuerta, una magnitud
+física y una medición?
+El mapa de los operadores
+                                                          El espectro los distingue
+  normales AA† = A† A
+                                                                              Im
+
+   unitarios
+                                    hermíticos                                        unitarios: |λ | = 1
+   U †U = I
+                                       A† = A
+
+                        positivos                                                                   Re
+                X                                             hermíticos: Ò              proyectores: {0, 1}
+                Y
+      S, T      Z            proyectores
+                H            P2 = P = P†
+
+
+                                                          Dentro de los normales, basta mirar los valores
+                                                          propios para saber la clase.
+                                                          Un operador hermítico y unitario tiene espectro
+                                                          en {±1}: es a la vez compuerta y observable.
+
+
+                                                 3. Operadores y medición                                      16
+Las matrices de Pauli son una base ortogonal de M 2 (Ã)
+
+                                          0   1                      0   −i                       1     0
+                                                                                                       
+                              X =                 ,        Y =                ,       Z =
+                                          1   0                      i   0                        0    −1
+
+ Toda el álgebra en una línea
+
+                                                                                  σj2 = I ,
+                               Õ
+         σj σk = δj k I + i          εj k l σl        =⇒    XY = i Z ,                            σj σk = −σk σj (j , k )
+                                 l
+
+
+Con el producto de Hilbert–Schmidt
+⟨A, B⟩ = tr (A† B) , las matrices
+                           √      I , X ,Y , Z son                                Ejemplo
+                                                                                                                    √
+ortogonales y de norma 2:                                                         tr (X H ) = tr (Z H ) = 2 y
+             A = 12                                                               tr H = tr (Y H ) = 0, de modo que
+                            Õ
+                                          tr (P A) P
+                      P ∈ {I ,X ,Y ,Z }                                                               H = √1 (X + Z ).
+                                                                                                                2
+
+
+A es hermítica si y solo si los coeficientes son reales. En Qiskit, la expansión es un SparsePauliOp.
+                                                             3. Operadores y medición                                       17
+Compuertas de un qubit
+Compuerta        Matriz                  En la esfera de Bloch                     Qiskit
+
+X, Y, Z          Pauli                   giro de π sobre el eje respectivo         x, y, z
+                                                                     √
+Hadamard         √1 1 1                  giro de π sobre ( x̂ + ẑ )/ 2
+                          
+                                                                                   h
+                   2 1 −1
+Fase             P (λ) = 10 e0iλ         giro de λ sobre z
+                                 
+                                                                                   p
+
+S, T             P (π/2), P (π/4)        giros de π/2 y π/4 sobre z                s, t
+
+
+ Conjugar es cambiar de eje                          Hecho
+                                     †               {H , T } genera un subgrupo denso de U (2)
+            HXH = Z,       SX S = Y
+                                                     módulo fases: bastan dos compuertas para
+                                                     aproximar cualquier otra.
+
+
+
+
+                                          3. Operadores y medición                                18
+Medir es proyectar
+
+ Medición proyectiva
+ Proyectores ortogonales {P m } con P m P m ′ = δ mm ′ P m y          m P m = I . Sobre el estado |ψ⟩ :
+                                                                  Í
+
+                                                                              Pm |ψ⟩
+                       Pr (m) = ⟨ψ |P m |ψ⟩ = ∥P m ψ ∥ 2 ,        |ψ⟩ ↦−→              .
+                                                                              ∥P m ψ ∥
+
+   m P m = I ⇒ las probabilidades suman uno.
+  Í
+   2
+  Pm = Pm ⇒ repetir la medición de inmediato da el mismo resultado.
+  La operación normaliza: no es lineal ni invertible.
+
+ Ejemplo: |0⟩ medido en la base {|+⟩, |−⟩}
+ P± = |±⟩⟨±| da Pr (±) = |⟨±|0⟩| 2 = 12 . Si después se mide en la base computacional, el
+ resultado es aleatorio: la certeza inicial sobre |0⟩ se perdió.
+
+
+
+                                                  3. Operadores y medición                                19
+Un observable es una medición con etiquetas reales
+Si A = a a P a es hermítico, medir A es medir
+       Í
+{P a } y anotar a .                                             Pauli en la dirección n̂
+                                                                n̂ · σ® = n x X + n y Y + n z Z , con ∥ n̂ ∥ = 1.
+ Valor esperado y varianza
+                    Õ                                                         ⟨0| n̂ · σ® |0⟩ = n z = cos θ
+           ⟨A⟩ψ =       a ⟨ψ |P a |ψ⟩ = ⟨ψ |A|ψ⟩                Cada medición da +1 o −1, nunca cos θ .
+                    a
+     Varψ (A) = ⟨A2 ⟩ψ − ⟨A⟩ψ2                                En general ⟨ψ |σj |ψ⟩ = r j : las coordenadas de
+                                                              Bloch son los valores esperados de X , Y y Z .
+
+Varψ (A) = 0 si y solo si |ψ⟩ es vector propio de
+A.
+
+
+
+
+                                                   3. Operadores y medición                                         20
+Los estados no ortogonales no se distinguen con certeza
+
+ Teorema
+ Si una medición proyectiva distingue siempre |ψ⟩ de |ϕ⟩ , entonces ⟨ϕ|ψ⟩ = 0.
+
+Demostración. Sea P el proyector que anuncia «es ψ ».
+  Aciertos en ψ : ∥P ψ ∥ 2 = 1, luego P |ψ⟩ = |ψ⟩ .
+   Ningún error en ϕ : ∥P ϕ ∥ 2 = 0, luego P |ϕ⟩ = 0.
+                                        †
+   Entonces ⟨ϕ|ψ⟩ = ⟨ϕ|P |ψ⟩ = P |ϕ⟩ |ψ⟩ = 0.                                               □
+
+ Consecuencias
+ Un qubit admite infinitos estados, pero de él se extrae a lo sumo un bit de forma confiable.
+ Esta imposibilidad sostiene la criptografía cuántica.
+
+
+
+
+                                               3. Operadores y medición                         21
+En Qiskit: clases, identidades y expansión de Pauli
+
+ from qiskit.quantum_info import Operator, SparsePauliOp, Statevector
+ from qiskit.circuit.library import HGate, SGate
+
+ H, S = Operator(HGate()), Operator(SGate())
+ X, Y, Z = (Operator.from_label(p) for p in "XYZ")
+
+ H.is_unitary()                     # True
+ H @ X @ H == Z                     # True
+ S @ X @ S.adjoint() == Y           # True
+ SparsePauliOp.from_operator(H)     # 0.7071 X + 0.7071 Z
+
+ Statevector.from_label("0").expectation_value(H)      # 0.7071
+
+                                   √
+Pregunta. ¿Por qué ⟨0|H |0⟩ = 1/ 2 si H solo tiene valores propios ±1?
+                                                                     √
+Es un promedio: Pr (+1) − Pr (−1) = cos π4 , con n̂ = ( x̂ + ẑ )/ 2.
+
+
+
+                                                 3. Operadores y medición   22
+Ejercicio 2: medir en una dirección arbitraria
+
+ Para resolver en tres minutos
+ Sea n̂ unitario con ángulo polar θ . Halle los proyectores espectrales de n̂ · σ
+                                                                                ® y la
+ probabilidad de obtener +1 al medirlo sobre |0⟩ .
+
+                                       ® 2 = ∥ n̂ ∥ 2 I = I , porque los términos cruzados
+Solución. Del álgebra de Pauli, ( n̂ · σ)
+anticonmutan. Los valores propios son ±1 y
+                                          P± = 12 I ± n̂ · σ® .
+                                                             
+
+Por tanto,
+                     Pr (+1) = ⟨0|P + |0⟩ = 12 (1 + n z ) = 12 (1 + cos θ) = cos2 θ2 .
+
+
+ Interpretación
+ Es la fórmula cos2 (Θ/2) del bloque 2, ahora obtenida desde los operadores y sin calcular
+ vectores propios.
+
+
+                                                 3. Operadores y medición                    23
+Teorema espectral y evolución
+
+
+
+
+                                                             4
+¿Cómo se pasa de una ecuación diferencial a una compuerta?
+El teorema central de la charla
+  Teorema espectral
+  A ∈ M n (Ã) es normal (AA† = A† A) si y solo si existe una base ortonormal {|vk ⟩} con
+                                     Õ                    Õ
+                                A=       λ k |vk ⟩⟨vk | =   λ Pλ .
+                                              k                     λ
+
+
+Atención a la palabra «diagonalizable»
+                       
+                           1   1
+                                                               Lo que aporta
+                           0   2                                  Observables: resultados λ y proyectores
+Tiene dos valores propios distintos y es
+                                                                  Pλ .
+                                                                  Compuertas: U = k eiθk |vk ⟩⟨vk | .
+                                                                                   Í
+diagonalizable, pero |v1 ⟩ ̸⊥ |v2 ⟩ : no es normal. En
+parte de la literatura cuántica «diagonalizable»                  Funciones de operadores: f (A) .
+exige base ortonormal.
+
+
+
+
+                                                     4. Teorema espectral y evolución                   24
+Demostración por triangularización de Schur
+Paso 1. Schur. Toda A ∈ M n (Ã) se escribe A = V T V † con V unitaria y T triangular superior. Se
+toma un vector propio unitario, se completa a base ortonormal y se repite en el complemento.
+
+Paso 2. La normalidad pasa a T . T T † = V † AA†V = V † A† AV = T †T .
+Paso 3. Triangular y normal implica diagonal. Se compara la entrada (0, 0) :
+                                      |t 0j | 2,   (T †T )00 = |t 00 | 2 =⇒ t 0j = 0 para j > 0.
+                               Õ
+                (T T † )00 =
+                               j ≥0
+Con la primera fila resuelta, se repite el argumento con la siguiente.
+Paso 4. T = diag (λ k ) y las columnas de V son los |vk ⟩ . El recíproco es inmediato: las matrices
+diagonales conmutan.                                                                              □
+
+ Dónde se usó Ã
+ En el paso 1: el polinomio característico siempre tiene una raíz. Sobre Ò, una rotación del
+ plano ya es un contraejemplo.
+
+
+                                                        4. Teorema espectral y evolución           25
+Ejemplo: Hadamard es una reflexión
+H es hermítica y unitaria, luego λ ∈ {±1}; como
+tr H = 0, aparecen ambos.                                                              |1⟩
+              |v+ ⟩ = cos π8 |0⟩ + sen π8 |1⟩
+                                                                                                      |+⟩
+             |v − ⟩ = − sen π8 |0⟩ + cos π8 |1⟩
+                                                                                                             |v+ ⟩
+                                                                                               H
+ Descomposición espectral
+                                                                                                             |0⟩
+      H = |v+ ⟩⟨v+ | − |v − ⟩⟨v − | = 2|v+ ⟩⟨v+ | − I
+
+Todo operador 2P − I es una reflexión respecto de la
+imagen de P . El iterado de Grover es el producto de dos
+reflexiones de este tipo.                                                                             | −⟩
+
+                                                                          Plano real de Ã2 : el eje está a π/8
+
+
+                                                    4. Teorema espectral y evolución                                 26
+Cálculo funcional: aplicar f al espectro
+
+  Definición
+  Si A =    λ λPλ es normal y f está definida en su espectro, f (A) =                                    λ f (λ)Pλ .
+           Í                                                                                             Í
+
+
+  Proposición (la exponencial de una compuerta hermítica)
+  Si A† = A y A2 = I , entonces
+                                                           θ
+                                                  e − i 2 A = cos θ2 I − i sen θ2 A.
+
+Demostración. P ± = 12 (I ± A) y e − i 2 A = e − i 2 P + + ei 2 P − . Se agrupan los términos.
+                                                       θ          θ             θ
+                                                                                                                                       □
+Las rotaciones de Qiskit salen de tomar A = X ,Y , Z :
+                            cos θ2      − i sen θ2                          cos θ2 − sen θ2                   e − iθ/2    0
+               R X (θ) =                                       RY (θ) =                             R Z (θ) =
+                                                                                                                                   
+                           − i sen θ2    cos θ2                              sen θ2   cos θ2                       0       eiθ/2
+
+
+
+
+                                                                      4. Teorema espectral y evolución                                 27
+De la ecuación de Schrödinger a las compuertas
+
+                    d
+                i      |ψ (t )⟩ = K |ψ (t )⟩,   K† = K        =⇒           |ψ (t )⟩ = e−it K |ψ (0)⟩
+                    dt
+
+ Teorema (Stone, dimensión finita)
+ t ↦→ U (t ) es un grupo continuo uniparamétrico de unitarias ⇐⇒ U (t ) = e−it K con K
+ hermítico.
+Idea. De U (t ) †U (t ) = I , derivando en t = 0: U ′ (0) † + U ′ (0) = 0. Así U ′ (0) es antihermítico y
+K = i U ′ (0) es hermítico.
+
+ Geometría                                                     Hardware
+ u(n) = TI U (n) = {X : X † = −X },                            Una compuerta es un hamiltoniano
+ espacio vectorial real de dimensión n 2 .                     encendido durante un tiempo: R X (θ) es
+                                                               K = 12 X con t = θ .
+
+
+                                                    4. Teorema espectral y evolución                        28
+Las compuertas giran la esfera: SU (2) → SO (3)
+
+ Proposición
+ Para R n̂ (θ) = e − i 2 n̂ · σ® y r® ∈ Ò3 :
+                         θ
+                                                   ® R n̂ (θ) † = O n̂ (θ) r® · σ® ,
+                                                                             
+                                   R n̂ (θ) ( r® · σ)
+ donde O n̂ (θ) ∈ SO (3) es la rotación de ángulo θ en torno a n̂ .
+
+Homomorfismo sobreyectivo con núcleo {±I }: un recubrimiento doble, con R n̂ (2π) = −I .
+
+ La fase olvidada                                               La fase recuperada
+ Z = i R Z (π) . Sobre un qubit aislado,                        Al controlarlas dejan de serlo:
+ ambas compuertas son indistinguibles.                                         cz = diag (1, 1, 1, −1)
+                                                                        crz (π) sobre |11⟩ : i, no − 1
+
+Una fase global del bloque controlado se convierte en fase relativa del qubit de control. La estimación de
+fase aprovecha justamente ese mecanismo.
+
+
+
+                                                     4. Teorema espectral y evolución                    29
+Conmutar es compartir una base propia
+
+ Teorema
+ Si A, B son hermíticos: [A, B] = AB − BA = 0 ⇐⇒ existe una base ortonormal que
+ diagonaliza a ambos.
+
+Demostración (⇒). Si A|v ⟩ = a |v ⟩ , entonces A(B |v ⟩) = BA|v ⟩ = a (B |v ⟩) . Así B conserva cada
+espacio propio Ha de A, y allí B | Ha es hermítico: se diagonaliza dentro de Ha .                    □
+
+ Incompatibles                                             Compatibles
+ [X , Z ] = −2iY , 0. Ningún estado da                     [X ⊗ X , Z ⊗ Z ] = 0: dos signos menos
+ valores ciertos para X y Z a la vez.                      se cancelan. La base común es la base de
+                                                           Bell.
+De aquí parten los códigos estabilizadores: medir observables de Pauli que conmutan revela el error sin
+tocar la información codificada.
+
+
+
+
+                                                4. Teorema espectral y evolución                      30
+La incertidumbre es Cauchy–Schwarz con un conmutador
+
+ Desigualdad de Robertson
+ Para A, B hermíticos y |ψ⟩ unitario: σψ (A) σψ (B) ≥ 21 ⟨[A, B]⟩ψ .
+
+Demostración. Restando las medias se puede suponer ⟨A⟩ = ⟨B⟩ = 0. Sean |a⟩ = A|ψ⟩ y
+|b⟩ = B |ψ⟩ . Entonces σ (A) = ∥a ∥ , σ (B) = ∥b ∥ y
+          ∥a ∥ ∥b ∥ ≥ |⟨a |b⟩| ≥ | Im ⟨a |b⟩| = 12 ⟨a |b⟩ − ⟨b |a⟩ = 12 ⟨AB − BA⟩ψ .     □
+
+
+ Un caso extremo
+ Con A = X , B = Y y |ψ⟩ = |0⟩ : σ (X ) = σ (Y ) = 1 y 12 |⟨2i Z ⟩| = 1. Se alcanza la igualdad.
+
+Precisión. Es un enunciado sobre las dispersiones de dos experimentos separados con el mismo
+|ψ⟩ , no sobre la perturbación que produce una medición.
+
+
+
+                                               4. Teorema espectral y evolución                    31
+Cuando no conmutan: la fórmula de Trotter
+En general e − i (A+B ) , e − iA e − iB . Sin embargo, en
+pasos cortos:                                                                                                  100
+
+
+
+
+                                                                                 error en norma de operador
+  Lie–Trotter con cota de error
+                                                                                                                                              cota 1/r
+                                                                                                              10 −1
+                        − i rt A       − i rt B          t2
+    e − it (A+B ) − e
+                                                  r
+                                   e                   ≤    ∥ [A, B] ∥
+                                                         2r
+                                                                                                                                         error real
+                                                                                                              10 −2
+   El conmutador mide el precio de separar.
+   El error decae como 1/r ; la profundidad del
+   circuito crece como r .                                                                                    10 −3
+                                                                                                                      100               101              102
+   Permite simular K = j K j con compuertas
+                                         Í
+                                                                                                                                               pasos r
+   que solo implementan cada K j .
+                                                                                                                      A = X , B = Z , t = 1; aquí ∥ [X , Z ] ∥ = 2
+
+
+
+
+                                                                     4. Teorema espectral y evolución                                                                32
+En Qiskit: evolución de un hamiltoniano
+ from qiskit import QuantumCircuit
+ from qiskit.circuit.library import PauliEvolutionGate
+ from qiskit.quantum_info import Operator, SparsePauliOp
+ from qiskit.synthesis import LieTrotter
+ import numpy as np
+ from scipy.linalg import expm
+
+ K = SparsePauliOp(["X", "Z"])           # generador K = X + Z
+ exacta = expm(-1j * K.to_matrix())
+
+ for r in (1, 10, 100):
+     qc = QuantumCircuit(1)
+     qc.append(PauliEvolutionGate(K, time=1.0, synthesis=LieTrotter(reps=r)), [0])
+     aprox = Operator(qc.decompose(reps=2)).data
+     print(r, np.linalg.norm(aprox - exacta, 2))
+
+
+pasos r          1         10            100
+                                                 Diez veces más pasos, diez veces menos error.
+error       0.7992     0.0700         0.0070
+
+                                                4. Teorema espectral y evolución                 33
+Ejercicio 3: la raíz cuadrada de NOT
+
+ Para resolver en tres minutos
+ Con el cálculo funcional, encuentre una matriz unitaria V tal que V 2 = X . ¿Es única?
+                                                             √√
+Solución. X = P + − P − , con P ± = 12 (I ± X ) . Se elige
+                                                       1 = 1 y −1 = i:
+                                                   1 1+i 1−i
+                                                             
+                                   V = P+ + iP − =              .
+                                                   2 1−i 1+i
+No es única: hay cuatro elecciones de signo, V = ±P + ± iP − . Son todas, porque V conmuta con
+V 2 = X y X tiene espectro simple.
+
+ Interpretación
+ Esta V es la compuerta sx de Qiskit, nativa en muchos procesadores superconductores.
+ Salvo una fase global, es R X (π/2) : medio NOT, imposible en lógica clásica.
+
+
+
+
+                                                  4. Teorema espectral y evolución          34
+Pausa de 10 minutos
+Para conversar: si |ψ⟩ describe dos qubits, ¿qué vector describe a uno solo de
+ellos?
+Producto tensorial, al estilo de
+Qiskit
+
+
+
+
+                                                              5
+Dos qubits no son dos vectores. ¿Qué son, y en qué orden se
+escriben?
+El producto tensorial linealiza lo bilineal
+
+ Propiedad universal                                                                           ⊗
+ Toda aplicación bilineal β : V × W → E se                                     V ×W                V ⊗W
+ factoriza de forma única por una aplicación
+ lineal β˜ : V ⊗ W → E .                                                                                β˜
+                                                                                               β
+                                                                                                    E
+   Base: {|vj ⟩ ⊗ |wk ⟩}, luego dim = dim V · dim W .
+   Producto interno:
+   ⟨v ⊗ w , v ′ ⊗ w ′ ⟩ = ⟨v |v ′ ⟩ ⟨w |w ′ ⟩ .
+
+ Postulado de los sistemas compuestos
+ El espacio de estados del sistema conjunto es H1 ⊗ H0 . Contiene los productos |a⟩ ⊗ |b⟩ y
+ todas sus combinaciones lineales: de ahí nace el entrelazamiento.
+Contar parámetros. Un estado de n qubits usa 2n amplitudes; un producto de n estados, solo 2n . Con 16
+bytes por amplitud, 30 qubits ocupan 16 GiB y 50 qubits, 16 PiB.
+
+
+                                                  5. Producto tensorial, al estilo de Qiskit                 35
+Producto de Kronecker: el tensorial en coordenadas
+
+                                                                     ©a 0 b 0 ª
+                             a B        a 01 B                      a0   b   ­a b ®
+                     A ⊗ B = 00                                        ⊗ 0 = ­ 0 1®
+                             a 10 B     a 11 B                      a1   b1  ­a 1 b 0 ®
+                                                                             «a 1 b 1 ¬
+
+ Propiedad del producto mixto
+
+                                    (A ⊗ B) (C ⊗ D ) = AC ⊗ BD
+
+De ella se deduce casi todo:
+   (A ⊗ B) † = A† ⊗ B † , y si U ,V son unitarias, U ⊗ V también lo es.
+   El espectro de A ⊗ B es {λµ}, y tr (A ⊗ B) = tr A tr B .
+   A ⊗ I e I ⊗ B conmutan: actuar sobre sistemas distintos no tiene orden temporal.
+
+Lo que no se cumple: A ⊗ B , B ⊗ A. Hay que fijar un orden para los qubits.
+
+                                                     5. Producto tensorial, al estilo de Qiskit   36
+La convención de Qiskit
+
+         q0                  arriba                 Tres reglas equivalentes
+                                                   1 q 0 es el bit menos significativo.
+         q1
+                                                   2 El índice de |q n −1 · · · q 0 ⟩ es k =              j qj 2 .
+                                                                                                                j
+                                                                                                      Í
+
+         q2                  abajo
+                                                   3 H = Hq n −1 ⊗ · · · ⊗ Hq 1 ⊗ Hq 0 .
+
+                                                  |q 1 q 0 ⟩          |00⟩      |01⟩      |10⟩   |11⟩
+                                                  posición k            0         1        2      3
+              | q2 q1 q0 ⟩
+Regla nemotécnica: gire el circuito 90◦ en sentido horario y lea los qubits de izquierda a
+derecha. Obtendrá el ket y el orden de los factores.
+
+
+
+
+                                             5. Producto tensorial, al estilo de Qiskit                              37
+Qué cambia respecto de los libros
+                                             Nielsen y Chuang                               Qiskit
+                                             primer qubit a la izquierda                    q 0 a la derecha
+
+X sobre el cable superior                    X ⊗I                                           I ⊗X
+A arriba, B abajo                            A⊗B                                            B ⊗A
+Arriba 1, abajo 0                            |10⟩ , posición 2                               |01⟩ , posición 1
+Conteos '011' con tres qubits                q 0 = 0, q 1 = 1, q 2 = 1                      q 0 = 1, q 1 = 1, q 2 = 0
+
+ Traducción exacta
+ Sea Π la permutación que invierte los bits, Π|b n −1 · · · b 0 ⟩ = |b 0 · · · b n −1 ⟩ . Entonces
+                                     U Qiskit = Π U libro Π,        Π = Π† = Π −1 .
+
+La física es la misma: cambia el orden de la base. Espectros, probabilidades y entrelazamiento no se
+alteran.
+
+
+                                                         5. Producto tensorial, al estilo de Qiskit                     38
+CNOT, escrita correctamente en Qiskit
+
+              q0                     Suma sobre los valores del control
+
+                                                    CX0→1 = I ⊗ |0⟩⟨0| + X ⊗ |1⟩⟨1|
+              q1
+             qc.cx(0, 1)
+                                              1     0 0         0                     1 0 0 0
+|00⟩ ↦→ |00⟩                                 ­0
+                                             ©
+                                                    0 0         1®
+                                                                  ª
+                                                                                    ­ 0 1 0 0®
+                                                                                    ©            ª
+|01⟩ ↦→ |11⟩
+                                             ­0     0 1         0®                  ­ 0 0 0 1®
+                                             ­                    ®                 ­            ®
+|10⟩ ↦→ |10⟩
+|11⟩ ↦→ |01⟩                                 «0     1 0         0¬                  « 0 0 1 0¬
+                                             |       {z          }                  |     {z    }
+(control: el bit de la derecha)
+                                                    Qiskit                         Nielsen y Chuang
+Es el mismo circuito en los dos casos. En general, para una compuerta U controlada por q 0 :
+I ⊗ |0⟩⟨0| + U ⊗ |1⟩⟨1| .
+
+
+
+                                            5. Producto tensorial, al estilo de Qiskit                39
+Compruébelo antes de confiar
+
+ from qiskit import QuantumCircuit
+ from qiskit.quantum_info import Operator, Statevector
+
+ qc = QuantumCircuit(2)
+ qc.x(0)                                     # X sobre q0, el cable superior
+ Statevector(qc).to_dict()                   # {'01': 1}: q0 a la derecha
+ Operator(qc) == Operator.from_label("IX")   # True: I ⊗ X
+
+ cx = QuantumCircuit(2)
+ cx.cx(0, 1)                                 # control q0, objetivo q1
+ Operator(cx).data.real                      # intercambia |01> y |11>
+ Operator(cx.reverse_bits()).data.real       # la matriz de los libros
+
+
+
+ Tres errores frecuentes
+  Escribir np.kron(A, B) para «A en q 0 , B en q 1 »: corresponde np.kron(B, A).
+  Leer la cadena '01' como q 0 = 0.
+  Copiar una matriz de un libro en UnitaryGate sin invertir los bits.
+
+                                                5. Producto tensorial, al estilo de Qiskit   40
+Un estado de Bell, paso a paso
+                                              Inicio       |00⟩                         (1, 0, 0, 0)
+                                              I ⊗H         √1 (|00⟩ + |01⟩)             √1 (1, 1, 0, 0)
+     q 0 : |0⟩      H                                        2                            2
+                                              CX0→1        √1 (|00⟩ + |11⟩)             √1 (1, 0, 0, 1)
+                                                             2                            2
+     q 1 : |0⟩
+
+Observe el paso intermedio. En un libro se leería √1 (|00⟩ + |10⟩) . El estado final es simétrico y
+                                                                  2
+oculta la convención: no sirve para verificarla.
+
+ No es un producto
+ (a 1 |0⟩ + b 1 |1⟩) ⊗ (a 0 |0⟩ + b 0 |1⟩) exigiría a 1 a 0 = b 1 b 0 = √1 y a 1 b 0 = b 1 a 0 = 0. Pero el producto
+                                                                           2
+ de los dos primeros números es igual al producto de los dos últimos: 21 = 0, contradicción.
+
+
+
+
+                                                       5. Producto tensorial, al estilo de Qiskit                      41
+No clonación: consecuencia de conservar el producto interno
+
+ Teorema
+ No existe U unitaria tal que U |ψ⟩ ⊗ |0⟩ = |ψ⟩ ⊗ |ψ⟩ para todo estado |ψ⟩ .
+                                           
+
+Demostración. Supóngase que U clona |ψ⟩ y |ϕ⟩ . Al tomar el producto interno de ambas
+igualdades,
+                    ⟨ϕ|ψ⟩ ⟨0|0⟩ = ⟨ϕ|ψ⟩ ⟨ϕ|ψ⟩         =⇒         s = s 2,          s = ⟨ϕ|ψ⟩.
+                    | {z } | {z }
+                     antes de U   después de U
+
+Luego s ∈ {0, 1}: solo se pueden clonar con la misma U estados iguales u ortogonales.                 □
+
+ Lo que hace CNOT                                            Por qué importa
+ Copia la base: |0⟩|b⟩ ↦→ |b⟩|b⟩ con                         No hay copias de seguridad de un qubit
+ control en q 0 . Pero |+⟩ produce un                        desconocido. La corrección de errores
+ estado de Bell, no |+⟩|+⟩ .                                 debe entrelazar, no duplicar.
+
+
+
+                                                 5. Producto tensorial, al estilo de Qiskit           42
+Ejercicio 4: invertir una CNOT
+
+ Para resolver en tres minutos
+ Demuestre que (H ⊗ H ) CX0→1 (H ⊗ H ) = CX1→0 y escriba la matriz del resultado en Qiskit.
+
+Solución. Con el producto mixto y H X H = Z , el lado izquierdo es
+                                     I ⊗ |+⟩⟨+| + Z ⊗ |−⟩⟨−|.
+Se sustituyen |±⟩⟨±| = 12 (I ± X ) y I ± Z = 2|0⟩⟨0|, 2|1⟩⟨1| y se agrupa por q 1 :
+                                                                 1 0 0 0
+                            |0⟩⟨0| ⊗ I + |1⟩⟨1| ⊗ X = CX1→0 = 00 10 00 01 .
+                                                                 0010
+
+
+ Interpretación
+ qc.cx(1, 0) sí tiene en Qiskit la matriz «de libro». Además, «control» y «objetivo» no son
+ absolutos: dependen de la base en que se mire.
+
+
+
+
+                                               5. Producto tensorial, al estilo de Qiskit     43
+Valores singulares y
+entrelazamiento
+
+
+
+
+                                                                     6
+¿Cómo se detecta, y cómo se mide, que un estado no es un producto?
+Un estado de dos sistemas es una matriz
+                       Õ                                                           fila j : q 1
+               |ψ⟩ =          c j k |j ⟩1 ⊗ |k ⟩0   ←→     C = (c j k ),
+                                                                                   columna k : q 0
+                       j ,k
+
+
+ Diccionario del isomorfismo H1 ⊗ H0  M d 1 ×d 0 (Ã)
+ ⟨ψ |ψ⟩ = 1       tr (C † C ) = 1
+ |a⟩ ⊗ |b⟩        C = a bT , rango uno
+ (A ⊗ B)|ψ⟩       A C BT
+
+
+ Criterio
+ |ψ⟩ es un producto si y solo si rg C = 1. Para dos qubits: si y solo si det C = 0.
+
+C = psi.data.reshape(2, 2)                  produce exactamente esta matriz, porque el índice de Qiskit es
+k = 2q 1 + q 0 .
+
+                                                      6. Valores singulares y entrelazamiento                44
+La descomposición en valores singulares
+
+ Teorema (SVD)
+                                                                                           V†
+ Toda C ∈ M m ×n (Ã) se escribe
+ C = U ΣV † = k s k |u k ⟩⟨vk | , con U ,V unitarias y
+                   Í
+ s 0 ≥ s 1 ≥ · · · ≥ 0.                                                        C                     Σ
+Demostración. C † C es positiva. Por el teorema espectral,
+C † C |vk ⟩ = s k2 |vk ⟩ con {|vk ⟩} ortonormal.                                           U
+Para s k > 0 se define |u k ⟩ = s1k C |vk ⟩ . Son ortonormales:
+                    ⟨vj |C † C |vk ⟩   s2
+         ⟨u j |u k ⟩ =               = k δj k = δj k .                   Sirve para toda matriz, no solo para
+                         sj sk        sj sk                              las normales, a cambio de usar dos
+Se completa {|u k ⟩} a una base. Como C |vk ⟩ = s k |u k ⟩               bases.
+para todo k , queda CV = U Σ .                                   □
+
+
+
+                                                 6. Valores singulares y entrelazamiento                        45
+Schmidt: la SVD leída como estado
+ Teorema (descomposición de Schmidt)
+                                         r −1
+                                         Õ
+ Todo |ψ⟩ ∈ H1 ⊗ H0 se escribe |ψ⟩ =            s k |u k ⟩ ⊗ |v̄k ⟩ , con familias ortonormales, s k > 0 y
+                                         k =0
+         2
+     k s k = 1.
+ Í
+
+Demostración. Si C = U ΣV † , entonces c j l =        k s k u j k v l k . Se sustituye en |ψ⟩ =       c j l |j ⟩|l ⟩ . Los
+                                                  Í                                               Í
+vectores de Schmidt son las columnas de U y las columnas conjugadas de V .                                               □
+
+ Rango de Schmidt                                           Invariancia local
+ r = rg C . El estado está entrelazado si y                 C ↦→ AC B T con A, B unitarias no altera
+ solo si r ≥ 2.                                             los s k .
+
+Una suma doble de d 1 d 0 términos se reduce a una suma simple de, a lo sumo, min (d 1 , d 0 ) . Con
+tres o más sistemas no existe un análogo general.
+
+
+                                                 6. Valores singulares y entrelazamiento                               46
+Respuesta a la pregunta inicial
+
+                                                                       1 1             1
+                                                                                          
+                            |ψ⟩ = √1 |00⟩ + |01⟩ + |11⟩ ,          C =√
+                                                       
+                                      3
+                                                                        3 0            1
+
+1. ¿Entrelazado? det C = 13 , 0. Sí.                      3. ¿Cuánto? La entropía de entrelazamiento
+                                                                                    s k2 log2 s k2 ≈ 0.550 ebits
+                                                                               Õ
+2. Valores singulares.                                          E (ψ) = −
+                                                                                k
+                            1 1   1
+                                     
+                   C †C =
+                            3 1   2
+                                                            Escala para dos qubits
+Traza 1 y determinante 19 :                                 E = 0: producto. E = 1: estado de Bell.
+                      √
+              3± 5                                          Este estado tiene algo más de la mitad
+          s k2 =     ≈ 0.873, 0.127                         del máximo.
+                6
+Una pregunta que parecía exigir resolver un sistema no lineal se contestó con un determinante
+de 2 × 2.
+
+
+                                                 6. Valores singulares y entrelazamiento                           47
+El entrelazamiento es una magnitud continua
+
+         |ψθ ⟩ = cos θ|00⟩ + sen θ|11⟩
+                                                                                        Bell
+Ya está en forma de Schmidt, con s 02 = cos2 θ           1
+y s 12 = sen2 θ .
+
+ Dos qubits: todo depende de | det C |                            κ
+                 √                                     0.5
+              1 ± 1 − κ2                                                  E (ψθ )
+     s ±2 =              ,   κ = 2| det C |
+                  2
+
+κ ∈ [0, 1] es la concurrencia. En la familia ψθ
+                                                         0
+vale | sen 2θ| .                                             0                          π/4    π/2
+                                                                                         θ
+
+
+
+
+                                              6. Valores singulares y entrelazamiento                48
+Truncar la SVD: del entrelazamiento a la simulación
+ Teorema (Eckart–Young)
+ La mejor aproximación de rango χ de C en norma de Frobenius es truncar su SVD, con error
+           2 1/2 .
+  Í          
+    k ≥χ s k
+
+
+
+ Caso χ = 1                                                  Caso general
+ Máximo solapamiento con un producto:                        Cortar n qubits en dos mitades da una
+            max |⟨a ⊗ b | ψ⟩|   2
+                                    = s 02 .                 matriz 2n/2 × 2n/2 . Si sus s k decaen
+              a,b                                            rápido, basta guardar χ de ellos.
+ Para un estado de Bell, 12 .
+
+Redes tensoriales. Repetir el corte en cada enlace produce los estados producto de matrices,
+con O (nχ 2 ) parámetros en lugar de 2n : poco entrelazamiento en cada corte ⇒ simulación
+clásica eficiente. El recíproco falla: los circuitos de Clifford generan mucho entrelazamiento y aun así se
+simulan eficientemente (Gottesman–Knill).
+
+
+                                                  6. Valores singulares y entrelazamiento                49
+En Qiskit: la SVD detecta y mide
+
+ import numpy as np
+ from qiskit.quantum_info import (Statevector, entropy,
+                                  partial_trace, schmidt_decomposition)
+
+ psi = Statevector(np.array([1, 1, 0, 1]) / np.sqrt(3))
+ C = psi.data.reshape(2, 2)             # filas: q1, columnas: q0
+
+ s = np.linalg.svd(C, compute_uv=False)
+ s**2                                   # [0.8727 0.1273]
+ np.linalg.matrix_rank(C)               # 2: entrelazado
+
+ [c for c, _, _ in schmidt_decomposition(psi, [0])]   # [0.9342, 0.3568] = s
+ entropy(partial_trace(psi, [1]))       # 0.5500 ebits
+
+
+La última línea calcula E a partir de una matriz 2 × 2 asociada solo a q 0 . Definirla es el tema del
+bloque siguiente.
+
+
+
+                                               6. Valores singulares y entrelazamiento             50
+Ejercicio 5: entrelazar con una fase
+
+ Para resolver en tres minutos
+ Aplicar cp (φ) a |+⟩ ⊗ |+⟩ produce 12 |00⟩ + |01⟩ + |10⟩ + eiφ |11⟩ . ¿Para qué φ hay
+                                                                           
+ entrelazamiento? ¿Cuándo es máximo?
+
+Solución.
+                  1 1 1                   eiφ − 1        | eiφ − 1|
+                           
+                                                                           φ
+             C =          iφ ,    det C =         ,  κ=             = sen .
+                  2 1 e                      4                2            2
+Hay entrelazamiento para todo φ < 2πÚ y es máximo en φ = π , es decir, con cz.
+
+ Interpretación
+ Las cuatro probabilidades son siempre 14 : en la base computacional nada distingue estos
+ estados de un producto. El entrelazamiento está en las fases relativas, no en las
+ probabilidades.
+
+
+
+
+                                             6. Valores singulares y entrelazamiento        51
+Estados mixtos, traza parcial y
+ruido
+
+
+
+
+                                                                     7
+Si el par está en un estado perfectamente definido, ¿en qué estado
+está cada mitad?
+La mitad de un par entrelazado no tiene vector de estado
+Buscamos un objeto ρ0 que prediga toda medición hecha solo sobre q 0 :
+                              tr (ρ0 M ) = ⟨ψ | I ⊗ M |ψ⟩             para todo M .
+
+
+ Existe y es único: la traza parcial ρ0 = tr1 |ψ⟩⟨ψ |
+ tr1 (A ⊗ B) = tr (A) B , extendida por linealidad. Con la matriz C del bloque 6:
+                                      ρ1 = C C † ,         ρ0 = (C † C )T .
+
+
+ Para un estado de Bell                                          En general
+ C = √1 I , luego ρ0 = ρ1 = 12 I : azar                          ρ0 y ρ1 tienen los mismos valores propios
+       2
+ completo en cada mitad, aunque el par                           no nulos: los s k2 . Por eso E no depende
+ esté determinado.                                               del lado elegido.
+
+
+
+
+                                                     7. Estados mixtos, traza parcial y ruido                52
+El operador densidad
+                                                                    Un qubit: la bola de Bloch
+ Definición                                                           ρ = 12 (I + r® · σ),
+                                                                                       ®         λ ± = 12 (1 ± ∥ r®∥)
+ ρ es un estado si ρ ≥ 0 y tr ρ = 1. Entonces
+  Pr (m) = tr (P m ρ),   ⟨A⟩ = tr (Aρ),   ρ ↦→ U ρU † .                               |0⟩
+
+
+                                                                                                  puros: ∥ r® ∥ = 1
+  Conjunto convexo; sus puntos extremos son los                                             r®
+  estados puros |ψ⟩⟨ψ | .
+                                                                                      1
+                                                                                      2I          mixtos: ∥ r® ∥ < 1
+  Pureza: tr ρ 2 ≤ 1, con igualdad si y solo si ρ es
+  puro.
+  Mezclas distintas pueden dar el mismo ρ y                                           |1⟩
+  entonces son indistinguibles:
+      1          1          1          1          1
+      2 |0⟩⟨0| + 2 |1⟩⟨1| = 2 |+⟩⟨+| + 2 |−⟩⟨−| = 2 I .
+
+
+
+
+                                                7. Estados mixtos, traza parcial y ruido                                53
+Purificación: toda mezcla es la mitad de un estado puro
+
+ Teorema                                                        Õ√
+ Si ρ =       k p k |e k ⟩⟨e k | sobre H , el vector |Ψ⟩ =        p k |k ⟩R ⊗ |e k ⟩ ∈ HR ⊗ H cumple
+          Í
+                                                                  k
+ trR |Ψ⟩⟨Ψ| = ρ .
+ Dos purificaciones con el mismo HR difieren solo en una unitaria sobre R .
+                                   Õ√                                       Õ
+Demostración. trR |Ψ⟩⟨Ψ| =                 p k p l ⟨l |k ⟩ |e k ⟩⟨e l | =       p k |e k ⟩⟨e k | . La unicidad se obtiene
+                                    k ,l                                    k
+comparando las descomposiciones de Schmidt.                                                                                 □
+
+ Lectura                                                               Decoherencia
+ La incertidumbre clásica se puede                                     El entorno se entrelaza con el qubit. Al
+ modelar siempre como entrelazamiento                                  ignorarlo, un estado puro se vuelve mixto
+ con un sistema al que no se tiene acceso.                             sin que ninguna ley unitaria se haya
+                                                                       violado.
+
+
+                                                           7. Estados mixtos, traza parcial y ruido                         54
+Canales: las evoluciones más generales
+
+ Tres descripciones equivalentes de un canal Φ (lineal, completamente positivo, conserva la traza)
+                                    †      Í †
+                 Φ(ρ) =   k K k ρ K k , con k K k K k = I
+                             Í
+ Kraus
+                 Φ(ρ) = trent W ρW † , con W †W = I
+                                        
+ Stinespring
+                 J (Φ) =         j ,k |j ⟩⟨k | ⊗ Φ(|j ⟩⟨k |)   ≥ 0, con la traza parcial de la salida igual a I
+                             Í
+ Choi
+
+Ruido como geometría de la bola                                          Todo canal de un qubit actúa como
+     |0⟩             |0⟩                    |0⟩                          r® ↦→ T r® + t®: contrae la bola en un elipsoide.
+                                                                          Las unitarias son los únicos canales con
+                                                                          inverso que también es un canal.
+                                                                          En Qiskit: Kraus, Choi, SuperOp; los modelos
+                                                                          de ruido de Aer usan estos objetos.
+despolarizante     desfase           amortiguamiento
+
+
+
+
+                                                          7. Estados mixtos, traza parcial y ruido                       55
+En Qiskit: subsistemas y transposición parcial
+
+ import numpy as np
+ from qiskit.quantum_info import DensityMatrix, Statevector, partial_trace
+
+ bell = Statevector(np.array([1, 0, 0, 1]) / np.sqrt(2))
+ rho0 = partial_trace(bell, [1])   # elimina q1, conserva q0
+ rho0.data.real                    # [[0.5 0. ] [0. 0.5]]
+ rho0.purity().real                # 0.5: mezcla máxima
+
+ pt = DensityMatrix(bell).partial_transpose([0])
+ np.linalg.eigvalsh(pt.data)       # [-0.5 0.5 0.5      0.5]
+
+
+
+ Dos advertencias
+  partial_trace(estado, qargs) recibe los qubits que se eliminan, no los que se
+  conservan.
+  El último resultado tiene un valor propio negativo: véase el ejercicio siguiente.
+
+
+                                               7. Estados mixtos, traza parcial y ruido   56
+Ejercicio 6: positivo no basta
+
+ Para resolver en tres minutos
+ La transposición ρ ↦→ ρT conserva traza y positividad. Aplíquela solo a q 0 en
+ |Φ+ ⟩ = √1 (|00⟩ + |11⟩) y decida si es un canal.
+           2
+
+Solución. |Φ+ ⟩⟨Φ+ | = 12   j ,k |j ⟩⟨k | ⊗ |j ⟩⟨k | se transforma en
+                            Í
+
+                                    1
+                                               |j ⟩⟨k | ⊗ |k ⟩⟨j | = 12 SWAP.
+                                        Õ
+                                    2
+                                        j ,k
+
+SWAP tiene valores propios 1, 1, 1, −1; el resultado tiene el valor propio − 12 y no es un estado. La
+transposición es positiva, pero no completamente positiva: no es un canal.
+
+ De obstáculo a herramienta (criterio de Peres–Horodecki)
+ Si ρ es separable, su transpuesta parcial es positiva. Por tanto, un valor propio negativo
+ certifica entrelazamiento, también en estados mixtos. Para 2 × 2 y 2 × 3, el criterio es exacto.
+
+
+
+                                                      7. Estados mixtos, traza parcial y ruido      57
+Todo junto: la estimación de fase
+Problema. Dados U y un vector propio U |v ⟩ = e2π iϕ |v ⟩ , hallar ϕ ∈ [0, 1) .
+
+                                                            1 H ⊗m crea √1m             k |k ⟩ .
+                                                                                    Í
+                                                                                                            bloque 5
+                                                                            2
+q 0 : |0⟩   H
+                                                            2 q j controla U 2 : la fase propia pasa al registro
+                                                                                j
+
+
+                                                              de control.                              bloques 3 y 4
+q 1 : |0⟩   H                       QFT†
+                                                                                                   2Õ
+                                                                                                    m −1
+                                                                                          1
+                                                                           |v ⟩ ⊗ √        e2π iϕk |k ⟩
+q 2 : |0⟩   H                                                                      2m k =0
+
+                                                            3 QFT† es un cambio de base ortonormal. bloque 2
+     |v ⟩           U   U2   U4
+                                                            4 Si ϕ = y /2m , se mide y con certeza.         bloque 3
+
+
+ Por qué el orden de Qiskit resulta natural aquí
+ Como k = j q j 2j , el qubit q j controla exactamente U 2 . Con esta rutina, más aritmética
+                Í                                                    j
+
+
+ modular, se construye el algoritmo de Shor.
+
+
+                                                   Cierre                                                         58
+El diccionario, ahora con su clase de Qiskit
+Noción cuántica         Objeto matemático                       En qiskit
+
+Estado puro             vector unitario, módulo fase            Statevector, equiv
+Compuerta               operador unitario                       Operator, UnitaryGate
+Observable              operador hermítico                      SparsePauliOp
+                                                 Í
+                                                     P cP P
+Evolución               e − it K y Lie–Trotter                  PauliEvolutionGate
+Varios qubits           Hq n −1 ⊗ · · · ⊗ Hq 0                  tensor, reverse_bits
+Entrelazamiento         SVD, rango de Schmidt, entropía         schmidt_decomposition, entropy
+Subsistema              traza parcial                           partial_trace
+Ruido                   canal: Kraus, Choi                      Kraus, Choi
+
+
+Todas estas clases, salvo las compuertas, están en qiskit.quantum_info.
+
+
+
+
+                                                      Cierre                                     59
+Tres ideas para llevarse
+
+ 1. El teorema espectral hace casi todo el trabajo
+ Observables, exponenciales, incertidumbre, SVD, Schmidt y purificación se apoyan en él.
+
+ 2. Entrelazamiento es rango
+ Un reshape y una SVD responden si existe, cuánto hay y cuánto cuesta simularlo.
+
+ 3. En Qiskit, q 0 va a la derecha
+ Ante la duda, no use un estado de Bell para comprobarlo: aplique x(0) y lea '01'.
+
+
+
+
+                                                Cierre                                     60
+Lecturas
+ J. Watrous, Understanding Quantum Information and Computation, 2025. arXiv:2507.11536, licencia CC
+ BY-SA 4.0. Usa la convención de Qiskit. Lecciones 1–3, 7, 9 y 10.
+
+  M. A. Nielsen e I. L. Chuang, Quantum Computation and Quantum Information, 10.ª edición aniversario,
+  Cambridge University Press, 2010. Capítulo 2, en especial la §2.1 con sus 50 ejercicios.
+
+ J. M. Landsberg, Quantum Computation and Quantum Information: A Mathematical Perspective,
+ Graduate Studies in Mathematics 243, AMS, 2024. Capítulos 2 y 5.
+
+
+
+
+                                              Cierre                                                61
+Apéndice. Traducir una matriz de libro a Qiskit
+
+ import numpy as np
+ from qiskit.quantum_info import Operator
+
+ def de_libro_a_qiskit(U):
+     """Conjuga por la inversión de bits: U -> Pi U Pi."""
+     n = int(np.log2(U.shape[0]))
+     p = [int(f"{k:0{n}b}"[::-1], 2) for k in range(2**n)]
+     return U[np.ix_(p, p)]
+
+ cnot_libro = np.array([[1,0,0,0], [0,1,0,0], [0,0,0,1], [0,0,1,0]])
+ de_libro_a_qiskit(cnot_libro)          # intercambia |01> y |11>
+
+ Operator(cnot_libro).reverse_qargs()   # el mismo resultado, con Qiskit
+
+
+Alternativa sin tocar la matriz: agregar la compuerta con los qubits en orden inverso,
+qc.append(UnitaryGate(U), [n-1, ..., 0]).
+
+
+
+                                               Apéndice                                  1
+Apéndice. Unicidad de la purificación
+
+ Enunciado
+ Si |Ψ⟩, |Ψ′ ⟩ ∈ HR ⊗ H tienen la misma traza parcial ρ sobre H , existe W unitaria en HR con
+ |Ψ′ ⟩ = (W ⊗ I )|Ψ⟩ .
+Demostración. Sean C , C ′ las matrices asociadas, con filas en R y columnas en H . La hipótesis
+es
+                       (C † C )T = ρ = (C ′ † C ′ )T       =⇒   C †C = C ′ †C ′ .
+Entonces ∥C x ∥ = ∥C ′ x ∥ para todo x , de modo que C x ↦→ C ′ x está bien definida y es una
+isometría de Im C sobre Im C ′ .
+Ambas imágenes tienen la misma dimensión, así que también sus complementos ortogonales.
+La isometría se extiende a una unitaria W de HR , con C ′ = W C . En términos de vectores,
+|Ψ′ ⟩ = (W ⊗ I )|Ψ⟩ .                                                                      □
+Es el mismo argumento que prueba la unicidad, salvo una unitaria, en la descomposición polar.
+
+
+                                                Apéndice                                        2
+

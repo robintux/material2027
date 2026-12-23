@@ -1,0 +1,12 @@
+title: "Fundamentos matemáticos de la computación cuántica"
+description: |
+  Una lectura desde el **álgebra lineal**, con la convención de Qiskit. Charla de 3 horas.
+
+  - **Un sistema:** notación de Dirac, operadores, medición y teorema espectral.
+  - **Varios sistemas:** producto tensorial, SVD y entrelazamiento.
+  - **Ruido:** estados mixtos, traza parcial y canales.
+  - Incluye **seis ejercicios resueltos** y ejemplos en `qiskit`.
+category: "Computación Cuántica"
+tags: ["computación cuántica", "álgebra lineal", Qiskit]
+date: 2026-12-23
+download: false
