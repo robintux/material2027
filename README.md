@@ -21,7 +21,7 @@ Copia `mi-charla.pdf` en `decks/` y, si quieres, un `mi-charla.yml` con el mismo
 Requiere Python 3, PyYAML, Markdown y Poppler (`pdftoppm`, `pdftotext`).
 
 ```bash
-pip install pyyaml markdown
+pip install pyyaml==6.0.5 markdown==3.11.4
 python build.py
 python -m http.server -d _site 8000
 ```
