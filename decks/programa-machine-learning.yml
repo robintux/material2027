@@ -1,0 +1,13 @@
+title: "Programa de Especialización Machine Learning con Python"
+description: |
+  Programa 2027 de **90 horas** (30 sesiones virtuales en vivo): de los datos crudos a modelos desplegados en producción.
+
+  - **Fundamentos y datos:** pandas, Polars y DuckDB.
+  - **Modelos:** aprendizaje supervisado y no supervisado.
+  - **IA generativa:** deep learning, LLM, RAG y agentes.
+  - **MLOps:** FastAPI, Docker y MLflow.
+category: "Inteligencia Artificial"
+tags: ["machine learning", python, MLOps, LLM]
+date: 2026-12-23
+download: false
+transcript: false
