@@ -17,3 +17,6 @@ button,.btn{cursor:pointer;text-decoration:none}
 .bar input{flex:1;padding:0;border:0;background:none}.bar button{background:none;border:0;color:#fff}.bar a{color:#fff;font-size:.85rem}
 .player:fullscreen>img{flex:1;min-height:0;aspect-ratio:auto}
 .embed .player{height:100vh;border-radius:0}.embed .player>img{flex:1;min-height:0;aspect-ratio:auto}
+.desc{overflow-x:auto}.desc img{max-width:100%}
+.desc table{border-collapse:collapse}.desc th,.desc td{border:1px solid var(--line);padding:.3rem .6rem}
+.desc pre{border:1px solid var(--line);border-radius:6px;padding:.7rem;overflow-x:auto}

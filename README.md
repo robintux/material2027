@@ -18,10 +18,10 @@ Copia `mi-charla.pdf` en `decks/` y, si quieres, un `mi-charla.yml` con el mismo
 (la subida web admite hasta 25 MiB por archivo; con git, hasta 100 MiB).
 
 ## Probar en tu computadora
-Requiere Python 3, PyYAML y Poppler (`pdftoppm`, `pdftotext`).
+Requiere Python 3, PyYAML, Markdown y Poppler (`pdftoppm`, `pdftotext`).
 
 ```bash
-pip install pyyaml
+pip install pyyaml markdown
 python build.py
 python -m http.server -d _site 8000
 ```

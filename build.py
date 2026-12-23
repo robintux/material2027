@@ -3,6 +3,7 @@
 import datetime, html, json, re, shutil, subprocess, unicodedata
 from pathlib import Path
 from urllib.parse import quote
+import markdown
 import yaml
 
 ROOT = Path(__file__).parent
@@ -18,6 +19,25 @@ def slugify(text):
 def run(*args):
     return subprocess.run(args, check=True, capture_output=True, text=True,
                           errors="replace").stdout
+
+def md(text):
+    """Markdown a HTML (tablas, bloques de código, listas, enlaces)."""
+    # Permite listas sin línea en blanco previa (fuera de bloques de código).
+    item = re.compile(r"\s{0,3}([-*+]|1\.)\s")
+    lines, code = [], False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            code = not code
+        elif (not code and item.match(line) and lines and lines[-1].strip()
+              and not lines[-1][0].isspace() and not item.match(lines[-1])):
+            lines.append("")
+        lines.append(line)
+    return markdown.markdown("\n".join(lines),
+                             extensions=["extra", "sane_lists", "nl2br"])
+
+def plain(fragment):
+    """Texto sin formato, para metadatos y búsqueda."""
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
 
 def analytics():
     code = CFG.get("goatcounter")
@@ -73,10 +93,11 @@ def build_deck(pdf, used):
     n = len(images)
     text = run("pdftotext", "-layout", "-enc", "UTF-8", str(pdf), "-").split("\f")[:n]
 
+    desc_html = md(str(meta.get("description") or ""))
     deck = {
         "slug": slug, "n": n,
         "title": str(meta.get("title") or pdf.stem.replace("-", " ").replace("_", " ")),
-        "description": str(meta.get("description") or ""),
+        "description": plain(desc_html),
         "category": str(meta.get("category") or "General"),
         "tags": [str(t) for t in meta.get("tags") or []],
         "date": str(meta.get("date") or datetime.date.today()),
@@ -114,7 +135,7 @@ def build_deck(pdf, used):
 {player("", n, deck['title'])}
 <h1>{E(deck['title'])}</h1>
 <p class="muted">{E(CFG['autor'])} · {E(deck['date'])} · {E(deck['category'])}</p>
-<p>{E(deck['description'])}</p><p>{tags}</p>
+<div class="desc">{desc_html}</div><p>{tags}</p>
 <p class="actions">{download}
 <button class="btn" data-copy="{E(embed)}">Copiar código embed</button>
 <button class="btn" data-copy="{url}">Copiar enlace</button>
