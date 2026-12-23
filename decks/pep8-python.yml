@@ -1,0 +1,13 @@
+title: "PEP 8: guía de estilo para código Python"
+description: |
+  Sesión teórico-práctica para **escribir código que otros puedan leer**.
+
+  - Diseño del código, espacios, comas y comillas.
+  - Comentarios, docstrings y convenciones de nombres.
+  - Recomendaciones de programación.
+  - Práctica con `pycodestyle` y `ruff`, talleres y quiz.
+category: "Programación"
+tags: [python, "PEP 8", "buenas prácticas", ruff]
+date: 2026-12-23
+download: false
+transcript: false
