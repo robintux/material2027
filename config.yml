@@ -1,0 +1,13 @@
+titulo: "Mis presentaciones"
+autor: "Tu nombre"
+bio: "Docente. Material de cursos y charlas."
+# URL final del sitio, sin barra al final
+url: "https://USUARIO.github.io/REPO"
+# Opcional: estadísticas (código de tu cuenta en goatcounter.com)
+goatcounter: ""
+# Opcional: reacciones y comentarios (datos que entrega https://giscus.app)
+giscus:
+  repo: ""
+  repo_id: ""
+  category: ""
+  category_id: ""
