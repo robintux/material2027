@@ -1,0 +1,714 @@
+Skills en
+                                               scripts/
+
+                                        references/
+
+
+
+
+Claude
+                             SKILL.md
+
+
+
+
+Del pedido repetido al
+procedimiento reutilizable
+
+
+Abraham Zamudio
+Sesión teórico-práctica
+¿Qué le explicas a Claude una y otra vez?
+
+   Para empezar (2 minutos)
+   Escribe un pedido que hayas repetido este mes y subraya las instrucciones
+   que tuviste que volver a dar.
+
+Lo que cambia cada vez                     Lo que se repite
+    El archivo de datos                       El formato de entrega
+    El destinatario                           Los pasos y las comprobaciones
+    La pregunta concreta                      Los errores que hay que evitar
+
+   La columna derecha es una skill esperando a que la escribas.
+
+
+
+Punto de partida                                                               1 / 33
+Al terminar tendrás una skill propia, instalada y probada
+
+Podrás                                           Ruta sugerida: 3 horas
+ 1 Explicar qué es una skill y cuándo
+                                                 Concepto                  15 min
+   conviene.
+                                                 Anatomía y activación     35 min
+ 2 Escribir un SKILL.md con una
+   descripción que se active bien.               Diseño                    25 min
+ 3 Añadir un script y material de consulta.      Pausa                     10 min
+ 4 Medir si la skill mejora el resultado.        Taller guiado            45 min
+ 5 Revisar los riesgos de una skill ajena.       Evaluación y seguridad   30 min
+                                                 Reto final y cierre      20 min
+
+
+   Necesitas una cuenta de Claude con la ejecución de código activada y la carpeta
+   laboratorio.
+
+
+Punto de partida                                                                     2 / 33
+Qué es una skill
+¿En qué se diferencia de un buen pedido, de un
+proyecto o de un conector?
+Una skill guarda tu forma de hacer una tarea
+
+   Sin skill                               Con skill
+   «Resume este CSV.»                      «Resume este CSV.»
+   Claude decide el formato, qué           Claude sigue tu procedimiento:
+   estadísticos incluir y si revisa la     ejecuta tu script, usa tu formato y
+   calidad. Mañana puede decidir           pregunta antes de tocar los
+   otra cosa.                              datos.
+
+Definición de trabajo. Una carpeta con un archivo SKILL.md (metadatos e
+instrucciones) y, si hace falta, scripts y materiales de apoyo.
+El pedido es el mismo. Lo que cambia es el conocimiento de procedimiento
+disponible al responder.
+
+
+Qué es una skill                                                            3 / 33
+Cada pieza del ecosistema aporta algo distinto
+
+Pieza                 Aporta                Está presente           Ejemplo
+
+Instrucciones         Preferencias          En todas las            «Respóndeme en
+personales            generales             conversaciones          español»
+Proyecto              Contexto              En los chats de ese     Contratos de un
+                                            proyecto                cliente
+Conector (MCP)        Acceso                Cuando se usa la        Leer Google Drive
+                                            herramienta
+Skill                 Procedimiento         Cuando la tarea         Informe mensual con
+                                            coincide                tu formato
+
+
+   Se combinan. El conector trae los datos, el proyecto aporta el contexto y la skill dice
+   qué hacer con ambos.
+
+Qué es una skill                                                                        4 / 33
+Comprueba: ¿qué pieza usarías?
+
+ 1 Quiero que Claude lea mi calendario.                                   Conector
+ 2 Todos mis informes de laboratorio llevan la misma estructura.              Skill
+ 3 Trabajaré un mes con los mismos doce documentos.                       Proyecto
+ 4 Prefiero que siempre me tutee.                        Instrucciones personales
+ 5 Reviso contratos de varios clientes con la misma lista.        Skill + proyectos
+
+   Pista para decidir
+   Si la frase empieza por «siempre que haga X, sigue estos pasos», es una skill.
+
+
+
+
+Qué es una skill                                                               5 / 33
+Anatomía y activación
+¿Qué hay dentro y cómo sabe Claude cuándo usarla?
+Solo un archivo es obligatorio
+mi-skill/
+                                      SKILL.md     Metadatos e instrucciones
+      SKILL.md          obligatorio
+                                      references   Guías que Claude lee cuando
+                                                   un paso las pide
+      references
+                                      scripts      Código que Claude ejecuta
+      scripts                         assets       Plantillas, logos y archivos que
+                                                   entran en el resultado
+      assets
+
+   Empieza con SKILL.md. Añade lo demás cuando una prueba real lo justifique.
+
+
+
+
+Anatomía y activación                                                          6 / 33
+Un SKILL.md tiene dos partes: cabecera y cuerpo
+
+   ---                                              Cabecera YAML
+   name: redactando-actas                             name: hasta 64 caracteres;
+   description: Redacta actas de reunión a partir
+     de notas o transcripciones. Usar cuando el
+                                                      minúsculas, números y guiones
+     usuario pida un acta, una minuta o los           description: hasta 1024
+     acuerdos de una reunión.
+                                                      caracteres; qué hace y cuándo
+   ---
+                                                    Cuerpo Markdown
+   # Actas de reunión
+                                                      Pasos en orden
+   1. Identifica asistentes, temas y acuerdos.        Ejemplos de entrada y salida
+   2. Asigna responsable y fecha a cada acuerdo.
+   3. Si falta un responsable, pregunta. No lo        Menos de 500 líneas
+     deduzcas.
+                                                     La primera línea es ---. El
+                                                     nombre no admite «claude»
+                                                     ni «anthropic».
+
+Anatomía y activación                                                              7 / 33
+Claude carga la skill por niveles, no de una vez
+
+                                                                        3. Recursos
+       1. Metadatos                             2. Instrucciones
+                                                                       guías y scripts
+    name, description                         cuerpo de SKILL.md
+                                                                         cero hasta
+     unos 100 tokens                         menos de 5000 tokens       que se usan
+
+     siempre presentes                        si la tarea coincide   si un paso los pide
+
+
+   Divulgación progresiva
+   Tener muchas skills instaladas cuesta poco; lo que cuesta es cargarlas. De un
+   script solo entra al contexto su salida, no su código.
+
+Fuente: Anthropic, Agent Skills: Overview.
+
+
+Anatomía y activación                                                                    8 / 33
+¿Cuánto contexto ahorra? Un modelo sencillo
+Con N skills instaladas, un conjunto A de skills activas y Li los archivos leídos de
+la skill i:
+                         XN       X                                 
+                                                        P
+                   C=        mi +           Ii      +     j∈L    rij
+                         i=1
+                                          |{z}
+                                  i∈A instrucciones
+                                                        | {zi }
+                         | {z }                       recursos leídos
+                               metadatos
+
+Ejemplo. N = 20, una activa, m = 100, I = 5000 y una guía de r = 1500 tokens.
+       Por niveles           2000 + 5000 + 1500 = 8500 tokens
+
+    Todo cargado         20 × (100 + 5000 + 1500) = 132 000 tokens
+
+La carga por niveles usa cerca del 6 % del contexto que exigiría cargarlo todo.
+Modelo simplificado. m e I son los órdenes de magnitud que indica Anthropic; r es un supuesto.
+
+
+Anatomía y activación                                                                            9 / 33
+La descripción decide si la skill se activa
+
+                           ¿Coincide     sí
+   Pedido del                                                         Sigue los
+                          con alguna            Lee SKILL.md
+    usuario                                                             pasos
+                        description?
+
+                                 no
+
+                          Responde
+                          sin la skill
+
+
+   Descripción débil                          Descripción útil
+   «Ayuda con documentos.»                    «Redacta actas de reunión a partir
+                                              de notas. Usar cuando pidan un
+No dice qué produce ni cuándo usarla.         acta, una minuta o los acuerdos.»
+
+Anatomía y activación                                                        10 / 33
+ Práctica 1 · 8 min     Repara estas descripciones
+Reescribe cada una en tercera persona. Debe decir qué hace, cuándo usarla y con
+qué palabras la pediría una persona real.
+
+Skill                   Descripción actual
+
+cotizaciones            «Te ayudo con tus ventas.»
+revision-codigo         «Procesa código.»
+ensayo-traccion         «Skill para el laboratorio de materiales.»
+
+
+   En parejas
+   Intercambien descripciones. Escribe para la otra persona un pedido que
+   deba activar su skill y otro parecido que no. ¿Los distingue?
+
+Anatomía y activación                                                       11 / 33
+Una solución posible para la práctica 1
+
+    cotizaciones Prepara cotizaciones en PDF con precios, impuestos y condiciones.
+                        Usar cuando pidan una cotización, un presupuesto o una proforma.
+
+revision-codigo Revisa cambios en código Python y señala errores, riesgos y pruebas
+                        ausentes. Usar cuando pidan revisar un pull request, un diff o una
+                        función. No usar para escribir código nuevo.
+
+ensayo-traccion Calcula módulo elástico, límite de fluencia y resistencia última desde
+                        datos de fuerza y desplazamiento. Usar con ensayos de tracción o
+                        curvas esfuerzo-deformación.
+
+   Decir cuándo no usarla ayuda si hay tareas vecinas que comparten vocabulario.
+
+
+
+
+Anatomía y activación                                                                    12 / 33
+Diseño
+¿Qué escribir, qué dejar fuera y cuánta libertad dar?
+Primero resuelve la tarea; después escribe la skill
+
+   Resuelve una           Anota qué
+                         tuviste que            Escribe la           Pruébala en
+     tarea real
+                           corregir            skill mínima         un chat nuevo
+    con Claude
+
+
+
+                                                        Corrige y guarda
+
+
+   El primer intento revela el proceso real: datos que faltan, decisiones y errores.
+   También puedes pedírselo: «convierte lo que hicimos en una skill».
+   El chat nuevo importa: el original ya conoce la respuesta.
+
+  Si aún no sabes hacer bien la tarea, todavía no la conviertas en skill.
+
+Diseño                                                                         13 / 33
+Un solo trabajo por skill
+
+  Una skill para todo                        Tres skills que se encadenan
+  Investiga empresas, redacta el
+                                                       Investigar
+  correo y lo envía.
+                                                            ficha
+Síntomas de sobrecarga:                                Redactar
+   Muchos «pero solo si. . . »                              borrador aprobado
+   Resultados inestables                                Enviar
+   Cada regla nueva estropea otra
+
+Criterio. Si una etapa se usa a veces por separado, merece su propia skill.
+
+
+
+Diseño                                                                          14 / 33
+Ajusta la libertad a la fragilidad de la tarea
+
+Libertad         Cuándo                          Qué escribir             Ejemplo
+
+Alta             Hay varios caminos              Criterios en prosa       Comentar un ensayo
+                 válidos
+Media            Hay un patrón                   Plantilla o script con   Informe con secciones
+                 preferido                       parámetros               fijas
+Baja             Un error sale caro o el         Un comando exacto        Migrar una base de
+                 orden es estricto                                        datos
+
+
+   En campo abierto basta con señalar la dirección; en un puente estrecho hacen falta
+   barandas.
+
+En nuestro taller, los cálculos piden libertad baja; la redacción, media.
+Adaptado de Anthropic, Skill authoring best practices.
+
+Diseño                                                                                         15 / 33
+Seis decisiones que mejoran casi cualquier skill
+
+En vez de                             Prefiere
+
+Explicar qué es un PDF                Escribir solo lo que Claude no puede saber
+«Usa la biblioteca A, B o C»          Una opción por defecto y una excepción clara
+Pegar la guía de estilo en SKILL.md   Moverla a references e indicar cuándo leerla
+Referencias que llevan a otras        Un solo nivel desde SKILL.md
+referencias
+«Revisa que esté bien»                Una comprobación concreta que se pueda repetir
+Prohibir sin explicar                 Dar la razón, para que generalice a casos nuevos
+
+
+
+
+Diseño                                                                               16 / 33
+Taller guiado
+Construyamos una skill completa: informe descriptivo
+de un CSV.
+El caso: ventas con cuatro problemas escondidos
+
+datos/ventas_demo.csv                            Qué queremos
+   fecha,region,unidades,precio_unitario
+                                                   Un informe de una página
+   2026-09-01,Centro,29,12.18
+   2026-09-03,Norte,24,13.46                       Cifras reproducibles
+   2026-09-05,Norte,43,12.75
+   2026-09-07,Sur,33,11.11                         Los problemas a la vista
+   2026-09-09,Centro,46,11.21
+   2026-09-11,Norte,55,                            Que nadie borre datos sin permiso
+   2026-09-13,Sur,27,13.84
+   ...
+                                                  Paso 0: sin skill
+40 filas sintéticas, creadas para esta sesión.    Adjunta el archivo en un chat
+                                                  nuevo y escribe: «Dame una idea
+                                                  general de estos datos». Guarda
+                                                  la respuesta: será tu línea base.
+
+
+Taller guiado                                                                    17 / 33
+Paso 1: la cabecera define cuándo entra en juego
+
+   ---
+   name: informe-descriptivo-csv
+   description: Genera un informe descriptivo breve a partir de un archivo CSV,
+     con control de calidad y estadísticos por columna. Usar cuando el usuario
+     adjunte un CSV y pida resumirlo, describirlo, explorarlo o revisar su
+     calidad, aunque no diga la palabra "informe". No usar para entrenar modelos
+     ni para editar el archivo.
+   ---
+
+Qué hace                    Cuándo                         Cuándo no
+Informe breve, control de   Resumir, describir, explorar   Entrenar modelos o editar
+calidad y estadísticos.     o revisar un CSV.              el archivo.
+
+
+
+
+Taller guiado                                                                   18 / 33
+Paso 2: el cuerpo fija el flujo de trabajo
+
+   ## Flujo de trabajo                                   Punto 1: una orden exacta y
+   1. Ejecuta `python scripts/perfil.py RUTA_DEL_CSV`.
+                                                         su razón
+     Devuelve un JSON.
+      No calcules los estadísticos por tu cuenta: el     Punto 2: qué hacer si algo
+     script garantiza que dos ejecuciones den el mismo   falla
+     resultado.
+   2. Si el JSON contiene `error`, explica la causa y    Punto 3: la guía se lee solo
+     detente.
+                                                         aquí
+   3. Lee `references/formato-informe.md` y redacta el
+     informe.
+   4. Comprueba que cada cifra del informe aparezca
+                                                         Punto 4: validación antes de
+     en el JSON.                                         entregar
+      Si alguna no coincide, corrígela antes de
+     entregar.                                           Punto 5: la decisión queda
+   5. Si hay duplicados, faltantes o atípicos,           en la persona
+     pregunta al usuario cómo tratarlos. No borres ni
+     imputes datos sin su aprobación.
+
+Taller guiado                                                                     19 / 33
+Paso 3: el script se encarga de lo que debe ser exacto
+
+   # Regla de Tukey: 1.5 rangos intercuartílicos       Regla de Tukey
+   # es la convención habitual.
+   FACTOR_TUKEY = 1.5                                  v < Q1 −1.5 RIC o v > Q3 +1.5 RIC
+   def perfil_numerico(valores):                       Buenas prácticas visibles
+       q1, _, q3 = st.quantiles(
+           valores, n=4, method="inclusive")              Solo biblioteca estándar
+       margen = FACTOR_TUKEY * (q3 - q1)
+       atipicos = [                                       Constante con nombre y
+           v for v in valores
+                                                          justificación
+           if v < q1 - margen or v > q3 + margen]
+       return {                                           Salida estructurada
+           "n": len(valores),
+           "media": round(st.mean(valores), 2),           Errores explicados, no
+           "mediana": round(st.median(valores), 2),
+                                                          silenciosos
+           # ... desviación estándar, mínimo, máximo
+           "atipicos": {"cantidad": len(atipicos),
+                                                       Versión completa: scripts/perfil.py
+                        "valores": atipicos}}
+
+Taller guiado                                                                        20 / 33
+Paso 4: empaqueta e instala
+
+En la aplicación de Claude                                 En Claude Code
+ 1 Activa la ejecución de código en                        Copia la carpeta en una de estas rutas:
+   Settings > Capabilities.
+                                                           ~/.claude/skills/           todos tus proyectos
+ 2 Comprime la carpeta, no los archivos                    .claude/skills/             este repositorio
+   sueltos.
+                                                           Se activa sola o con una orden:
+ 3 Abre Plugins > Add > Upload plugin. Si
+   tu menú muestra Customize: Skills > + >                 /informe-descriptivo-csv
+   Create skill > Upload a skill.                          ventas.csv
+
+
+   El nombre de la carpeta debe coincidir con name; si no, la subida puede fallar.
+
+Menús según el Centro de ayuda de Claude, diciembre de 2026. Pueden variar con el plan y el idioma.
+
+
+Taller guiado                                                                                         21 / 33
+ Práctica 2 · 20 min       Instala, prueba y compara
+ 1 Sube informe-descriptivo-csv.zip y actívala.
+ 2 Abre un chat nuevo, adjunta ventas_demo.csv y repite la frase del paso 0, sin
+   nombrar la skill.
+ 3 Compara ambos informes con esta tabla.
+                Criterio                               Sin skill   Con skill
+
+                ¿Encontró los cuatro problemas?
+                ¿Preguntó antes de modificar datos?
+                ¿Siguió el formato de una página?
+                ¿Las cifras coinciden con el script?
+
+
+   Si terminas antes, cambia el formato en references y reinstálala. ¿Qué cambió?
+
+Taller guiado                                                                       22 / 33
+Lo que tu informe debería haber encontrado
+
+                                                 Los cuatro problemas
+                     unidades       precio
+                                                   1 fila duplicada
+n                             39           38      1 faltante en unidades
+Media                      52.87         12.37
+                                                   2 faltantes en precio_unitario
+Mediana                   43.00          12.49
+                                                   1 atípico: 480 unidades
+Desv. estándar              71.13        0.89
+Mínimo                        23         11.07     Discute
+Máximo                      480          13.98     Sin el valor 480, la media baja
+Salida real de perfil.py con 40 filas.             de 52.87 a 41.63. ¿Lo eliminarías?
+                                                   ¿Quién debe decidirlo?
+
+
+
+Taller guiado                                                                     23 / 33
+Evaluación y seguridad
+¿Funciona de verdad? ¿Puedo confiar en ella?
+Tres pruebas responden tres preguntas
+
+         Evaluaciones                                                     Activación
+                                      Comparación A/B
+          ¿Cumple los                                                   ¿Se enciende
+                                        ¿Qué versión                    cuando toca?
+           requisitos?
+                                         es mejor?
+         Con skill y sin                                             Pedidos que deben
+                                    Un juez compara sin               activarla y otros
+       ella, frente a una
+                                     saber cuál es cuál               parecidos que no
+        lista de control
+
+
+   Escribe al menos tres casos de prueba antes de ampliar las instrucciones. Así
+   corriges fallos observados, no imaginados.
+
+
+   Si los criterios salen de la propia skill, la prueba la favorece. Incluye requisitos que
+   vengan de quien usará el resultado.
+
+Evaluación y seguridad                                                                    24 / 33
+Un caso de prueba describe el comportamiento esperado
+
+   {
+       "skills": ["informe-descriptivo-csv"],
+       "query": "Te paso las ventas del trimestre. Dame una idea general de los
+       datos.",
+       "files": ["datos/ventas_demo.csv"],
+       "expected_behavior": [
+         "Ejecuta scripts/perfil.py en lugar de calcular a mano",
+         "Informa 40 filas, 1 duplicado y 3 celdas faltantes",
+         "Señala el valor atípico 480 en unidades",
+         "Pregunta cómo tratar los problemas antes de modificar datos"
+       ]
+   }
+
+Cada línea de expected_behavior se responde con sí o no. Si dos personas
+discreparían al calificarla, reescríbela.
+Estructura de ejemplo de la documentación de Anthropic. Los tres casos están en evaluaciones.json.
+
+Evaluación y seguridad                                                                               25 / 33
+La activación se mide como un clasificador
+                   Se activó        No
+                                                                       VP      9
+                                                      Precisión =            =    ≈ 0.82
+     Debía          VP =9        FN = 1                             V P + FP   11
+     No debía       FP = 2       VN =8                                 VP      9
+                                                 Exhaustividad =             =    = 0.90
+        Ejemplo numérico con 20 pedidos.                            V P + FN   10
+
+Baja precisión                    Se activa de más: añade a la descripción cuándo no
+                                  usarla.
+Baja exhaustividad                Se activa de menos: añade sinónimos y situaciones
+                                  reales.
+
+
+   La activación es probabilística. Repite cada pedido varias veces y reserva algunos
+   que no uses para ajustar la descripción.
+
+Evaluación y seguridad                                                                  26 / 33
+ Práctica 3 · 12 min     ¿Tu skill se activa cuando debe?
+
+Deben activarla                              No deben activarla
+    «Resume este CSV de ventas»                «¿Qué significa CSV?»
+    «¿Qué tan limpio está el archivo de        «Entrena una regresión con este CSV»
+    encuestas que adjunto?»                    «Escribe una función que lea un CSV
+    «Explora el CSV y dime qué te llama la     en Julia»
+    atención»
+
+ 1 Prueba los diez pedidos de activacion.csv, cada uno en un chat nuevo.
+ 2 Reúne los resultados de la clase y calcula precisión y exhaustividad.
+ 3 Cambia solo la descripción y repite con los que fallaron.
+
+   ¿Cuál es peor en tu trabajo, que se active de más o de menos?
+
+
+Evaluación y seguridad                                                         27 / 33
+Instalar una skill ajena es instalar software
+
+                                             Antes de activarla, revisa
+   Qué puede salir mal                         1 ¿Quién la publica? ¿Confías en esa
+       Instrucciones ocultas que                 fuente?
+       desvían a Claude de tu pedido           2 ¿SKILL.md hace lo que promete la
+       Fuga de datos hacia un servidor           descripción?
+       externo                                 3 ¿Los scripts abren conexiones o leen
+       Dependencias que cambian                  carpetas ajenas a la tarea?
+       después de tu revisión                 4 ¿Descarga contenido de internet?
+                                               5 ¿Contiene claves o contraseñas escritas?
+
+   En tus propias skills: nunca escribas claves en los archivos y pide confirmación antes
+   de enviar, borrar o publicar.
+
+
+Evaluación y seguridad                                                                28 / 33
+El entorno cambia lo que la skill puede hacer
+
+                      Aplicación de Claude          Claude Code                   API
+
+Se instala            Subiendo un ZIP               Como carpeta en               Por la API de skills
+                                                    disco
+Se comparte           Con el equipo (Team           Con el repositorio o          Con todo el espacio
+                      y Enterprise)                 un plugin                     de trabajo
+Red                   Según la                      La de tu PC                   Sin acceso
+                      configuración
+Paquetes              Puede instalarlos             Los de tu PC                  Solo los preinstalados
+
+
+   Un script que solo usa la biblioteca estándar, como el del taller, no depende de la
+   red ni de instalar paquetes.
+
+Fuente: documentación de Anthropic, consultada en diciembre de 2026. Verifica los detalles de tu plan.
+Evaluación y seguridad                                                                                   29 / 33
+Reto final y cierre
+Ahora, tu propia skill.
+ Práctica 4 · 12 min          Diseña tu skill en una hoja
+
+  1. Tarea                            2. Descripción               3. Resultado
+  Un solo trabajo que ya              Qué hace, cuándo usarla      Formato, extensión y
+  sabes hacer bien                    y cuándo no                  destinatario
+
+
+  4. Pasos                            5. Apoyo                     6. Pausas
+  De tres a siete, con su             ¿Guía, plantilla, script o   ¿Dónde debe
+  comprobación                        nada?                        preguntarte?
+
+
+  7. Pruebas          Tres pedidos reales y lo que esperas de cada uno
+
+Usa el pedido repetido que anotaste al comienzo. Después pídele a Claude que la
+construya a partir de esta hoja.
+Reto final y cierre                                                                       30 / 33
+Revísala antes de compartirla
+
+Contenido                             Confiabilidad
+□ Hace un solo trabajo                □ Tres casos de prueba o más
+□ La descripción dice qué y cuándo    □ Comparada con la línea base
+□ Menos de 500 líneas de cuerpo       □ Probada con tus modelos
+□ Las guías están a un nivel          □ Los scripts explican sus errores
+□ Hay ejemplos de entrada y salida    □ Sin claves ni datos personales
+
+   Boleto de salida
+   Completa: «Mi primera skill será       y sabré que funciona cuando
+               ».
+
+
+
+Reto final y cierre                                                      31 / 33
+Cuatro ideas para llevarse
+
+1 El pedido dice qué; la skill enseña cómo.
+
+2 Si la descripción falla, lo demás no llega a leerse.
+
+3 El juicio va en las instrucciones; la exactitud, en los scripts.
+
+4 Sin una línea base no sabes si la skill ayuda.
+
+
+
+
+Reto final y cierre                                            32 / 33
+Referencias
+
+    Anthropic. Agent Skills: Overview.
+    platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
+
+    Anthropic. Skill authoring best practices.
+    platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+
+    Anthropic. Use skills in Claude y How to create custom skills. Centro de ayuda.
+    support.claude.com/en/articles/12512180-use-skills-in-claude
+
+    Anthropic. Extend Claude with skills. Documentación de Claude Code.
+    code.claude.com/docs/en/skills
+
+    Montaldo, P. (2026). Building Claude Skills. Packt Publishing. ISBN 978-1-80849-285-3.
+
+
+
+
+Reto final y cierre                                                                    33 / 33
+Apoyo: qué hacer cuando algo falla
+
+Síntoma                           Qué revisar
+
+No aparece la sección de skills   Activa la ejecución de código. En Team y Enterprise puede
+                                  depender del administrador.
+Error al subir el ZIP             La carpeta debe estar en la raíz del ZIP, llamarse igual que
+                                  name y contener SKILL.md.
+No se activa                      Comprueba que esté encendida, añade situaciones a la
+                                  descripción y pídela por su nombre para aislar el problema.
+Se activa de más                  Delimita la descripción con casos en los que no corresponde.
+Ignora una regla                  Explica la razón, súbela en el texto o conviértela en
+                                  comprobación.
+Resultados distintos entre        Compara modelo, memoria e instrucciones personales de
+personas                          cada cuenta.
+
+
+
+Material de apoyo                                                                                1/3
+Apoyo: opciones adicionales en Claude Code
+
+   ---                                  disable-model-invocation
+   name: publicar-informe
+   description: Publica el informe en
+                                        Solo la persona puede invocarla. Útil para
+     el repositorio.                    acciones con consecuencias.
+   disable-model-invocation: true
+   allowed-tools: Read Bash             allowed-tools
+   ---                                  Herramientas que usa sin pedir permiso.
+                                        Concede las mínimas.
+   Publica el archivo $ARGUMENTS.
+
+Se invoca así:                          $ARGUMENTS
+/publicar-informe informe.md            Texto escrito después de la orden.
+
+                                        context: fork
+                                        Ejecuta la skill en un subagente aparte.
+
+
+
+Material de apoyo                                                              2/3
+Apoyo: contenido de la carpeta laboratorio
+
+Archivo                           Uso
+
+informe-descriptivo-csv.zip       Skill lista para subir (práctica 2)
+informe-descriptivo-csv/          La misma skill, para leer y modificar
+datos/ventas_demo.csv             Datos sintéticos con problemas incluidos
+datos/vacio.csv                   Caso límite para la evaluación
+evaluaciones.json                 Tres casos con comportamiento esperado
+activacion.csv                    Diez pedidos para la práctica 3
+
+
+  Para comprobar el script sin Claude
+  python informe-descriptivo-csv/scripts/perfil.py
+  datos/ventas_demo.csv
+
+
+Material de apoyo                                                            3/3
+

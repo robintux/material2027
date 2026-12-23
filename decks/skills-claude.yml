@@ -1,0 +1,12 @@
+title: "Skills en Claude: del pedido repetido al procedimiento reutilizable"
+description: |
+  Sesión **teórico-práctica** de 3 horas para crear una skill propia, instalada y probada.
+
+  - **Concepto:** qué es una skill y cuándo conviene.
+  - **Anatomía:** `SKILL.md`, descripción y activación.
+  - **Taller:** informe descriptivo de un archivo CSV.
+  - **Evaluación y seguridad:** cómo medir si funciona y cómo revisar una skill ajena.
+category: "Inteligencia Artificial"
+tags: [Claude, skills, LLM]
+date: 2026-12-23
+download: false

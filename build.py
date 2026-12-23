@@ -74,6 +74,15 @@ def player(prefix, n, title, full=""):
 <span class="count">1 / {n}</span>{link}
 <button data-a="full" aria-label="Pantalla completa">&#9974;</button></div></div>"""
 
+def render(pdf, folder):
+    """Convierte cada página del PDF en folder/1.jpg, 2.jpg, ..."""
+    run("pdftoppm", "-jpeg", "-jpegopt", "quality=85", "-scale-to", "1600",
+        str(pdf), str(folder / "raw"))
+    images = sorted(folder.glob("raw-*.jpg"), key=lambda p: int(p.stem.split("-")[1]))
+    for i, img in enumerate(images, 1):
+        img.rename(folder / f"{i}.jpg")
+    return len(images)
+
 def build_deck(pdf, used):
     meta_file = pdf.with_suffix(".yml")
     meta = (yaml.safe_load(meta_file.read_text(encoding="utf-8")) or {}) if meta_file.exists() else {}
@@ -85,13 +94,16 @@ def build_deck(pdf, used):
 
     folder = OUT / "d" / slug
     folder.mkdir(parents=True)
-    run("pdftoppm", "-jpeg", "-jpegopt", "quality=85", "-scale-to", "1600",
-        str(pdf), str(folder / "raw"))
-    images = sorted(folder.glob("raw-*.jpg"), key=lambda p: int(p.stem.split("-")[1]))
-    for i, img in enumerate(images, 1):
-        img.rename(folder / f"{i}.jpg")
-    n = len(images)
-    text = run("pdftotext", "-layout", "-enc", "UTF-8", str(pdf), "-").split("\f")[:n]
+    if pdf.is_dir():
+        # Presentación sin PDF en el repositorio (creada con preparar.py)
+        images = sorted(pdf.glob("*.jpg"), key=lambda p: int(p.stem))
+        for img in images:
+            shutil.copy(img, folder / img.name)
+        n = len(images)
+        text = (pdf / "texto.txt").read_text(encoding="utf-8").split("\f")[:n]
+    else:
+        n = render(pdf, folder)
+        text = run("pdftotext", "-layout", "-enc", "UTF-8", str(pdf), "-").split("\f")[:n]
 
     desc_html = md(str(meta.get("description") or ""))
     deck = {
@@ -101,7 +113,7 @@ def build_deck(pdf, used):
         "category": str(meta.get("category") or "General"),
         "tags": [str(t) for t in meta.get("tags") or []],
         "date": str(meta.get("date") or datetime.date.today()),
-        "download": bool(meta.get("download", True)),
+        "download": pdf.is_file() and bool(meta.get("download", True)),
         "text": " ".join(" ".join(text).split()),
     }
     if deck["download"]:
@@ -152,7 +164,8 @@ def main():
     for f in (ROOT / "src").iterdir():
         shutil.copy(f, OUT / f.name)
     used = set()
-    decks = [build_deck(p, used) for p in sorted((ROOT / "decks").glob("*.pdf"))]
+    sources = [p for p in (ROOT / "decks").iterdir() if p.is_dir() or p.suffix == ".pdf"]
+    decks = [build_deck(p, used) for p in sorted(sources)]
     decks.sort(key=lambda d: d["date"], reverse=True)
     (OUT / "decks.json").write_text(json.dumps(decks, ensure_ascii=False), encoding="utf-8")
 

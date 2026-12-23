@@ -25,3 +25,8 @@ pip install pyyaml==6.0.5 markdown==3.11.4
 python build.py
 python -m http.server -d _site 8000
 ```
+
+## Presentaciones no descargables
+Con `download: false` el PDF sigue visible en el repositorio público. Para no publicarlo,
+usa `python preparar.py ruta/charla.pdf nombre-corto` (el PDF debe estar fuera del repositorio)
+y crea `decks/nombre-corto.yml`.
