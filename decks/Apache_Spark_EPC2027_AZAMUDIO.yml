@@ -1,11 +1,18 @@
 title: "Programa de Especialización Big Data con Apache Spark"
 description: |
+  
   Al finalizar el curso el alumno:
+  
     ● Levanta un clúster Standalone en su laptop, envía aplicaciones PySpark y sigue su ejecución en Spark UI.
+  
     ● Implementa un pipeline batch con datos limpios, particionados en Parquet y cubiertos por pruebas.
+  
     ● Reduce el tiempo de un proceso con una mejora medida y documentada.
+  
     ● Despliega un flujo en tiempo real que se reinicia desde su checkpoint sin perder ni duplicar registros.
+  
     ● Construye un pipeline de MLlib y un análisis de grafos, e interpreta sus resultados.
+  
 category: "Programación"
 tags:
   - spark
