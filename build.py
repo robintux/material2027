@@ -140,6 +140,8 @@ def build_deck(pdf, used):
     transcript = "".join(
         f'<li><a href="#{i}" data-go="{i}">Diapositiva {i}</a><p>{E(" ".join(t.split()))}</p></li>'
         for i, t in enumerate(text, 1))
+    transcript_block = (f"<details><summary>Transcripción</summary><ol>{transcript}</ol></details>"
+                        if meta.get("transcript", True) else "")
     download = f'<a class="btn" href="{slug}.pdf" download>Descargar PDF</a>' if deck["download"] else ""
     tags = "".join(f'<a class="tag" href="../../?q={quote(t)}">{E(t)}</a>' for t in deck["tags"])
     share = quote(url, safe="")
@@ -153,7 +155,7 @@ def build_deck(pdf, used):
 <button class="btn" data-copy="{url}">Copiar enlace</button>
 <a class="btn" href="https://www.linkedin.com/sharing/share-offsite/?url={share}">LinkedIn</a>
 <a class="btn" href="https://twitter.com/intent/tweet?url={share}">X</a></p>
-<details><summary>Transcripción</summary><ol>{transcript}</ol></details>
+{transcript_block}
 {comments()}</main>"""
     (folder / "index.html").write_text(page(deck["title"], body, "../../", head), encoding="utf-8")
     return deck
