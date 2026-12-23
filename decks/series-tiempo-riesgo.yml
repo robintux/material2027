@@ -1,0 +1,12 @@
+title: "Series de Tiempo y Riesgo Financiero con Python y R: análisis potenciado con modelos LLM"
+description: |
+  Sílabo 2027. Curso de **30 horas** (10 sesiones de 3 horas) sobre pronóstico y medición del riesgo de mercado.
+
+  - **Pronóstico:** ARIMA y SARIMA evaluados fuera de la muestra.
+  - **Varias series:** modelos VAR y cointegración.
+  - **Volatilidad y riesgo:** GARCH, valor en riesgo (VaR), pérdida esperada y *backtesting*.
+  - **Proyecto integrador** reproducible.
+category: "Economía y Finanzas"
+tags: ["series de tiempo", riesgo, python, R, LLM]
+date: 2026-12-23
+download: true

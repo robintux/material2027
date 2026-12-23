@@ -1,0 +1,12 @@
+title: "Econometría Aplicada con Python y R: potenciada con modelos LLM"
+description: |
+  Sílabo 2027. Curso de **30 horas** (10 sesiones de 3 horas) para responder preguntas causales y evaluar políticas con datos reales.
+
+  - **Base:** causalidad, regresión múltiple e inferencia.
+  - **Modelos:** respuesta binaria, conteo y datos de panel.
+  - **Evaluación de políticas:** variables instrumentales, diferencias en diferencias, regresión discontinua y emparejamiento.
+  - **Proyecto integrador** reproducible.
+category: "Economía y Finanzas"
+tags: [econometría, causalidad, python, R, LLM]
+date: 2026-12-23
+download: true

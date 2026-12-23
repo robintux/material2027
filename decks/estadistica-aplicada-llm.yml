@@ -1,0 +1,12 @@
+title: "Estadística Aplicada a Economía y Finanzas con Python y R: potenciada con modelos LLM"
+description: |
+  Sílabo 2027. Curso de **30 horas** (10 sesiones de 3 horas) que aplica la estadística a problemas económicos y financieros con datos reales.
+
+  - **Datos:** series del BCRP, ENAHO y retornos de activos financieros.
+  - **Inferencia:** intervalos de confianza, *bootstrap* y contraste de hipótesis.
+  - **Modelos:** regresión lineal, CAPM y regresión logística.
+  - **Riesgo:** valor en riesgo (VaR) y pérdida esperada.
+category: "Economía y Finanzas"
+tags: [estadística, python, R, LLM]
+date: 2026-12-23
+download: true
