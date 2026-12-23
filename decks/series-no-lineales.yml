@@ -1,0 +1,12 @@
+title: "Modelos para Series de Tiempo No Lineales"
+description: |
+  Limitaciones de los procesos lineales, cambios de régimen, volatilidad condicional y pronóstico.
+
+  - **Cambio de régimen:** TAR, SETAR, STAR y Markov-Switching.
+  - **Volatilidad:** ARCH, GARCH, GJR-GARCH y EGARCH.
+  - **Redes neuronales** autorregresivas y pronóstico no lineal.
+category: "Economía y Finanzas"
+tags: ["series de tiempo", "no linealidad", GARCH]
+date: 2026-12-23
+download: false
+transcript: false
