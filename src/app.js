@@ -37,6 +37,21 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
 const q = document.getElementById('q');
 if (q) {
   const cat = document.getElementById('cat');
+  const orden = document.getElementById('orden'), grid = document.querySelector('.grid');
+  // La portada llega en orden descendente; a igual fecha se conserva el orden por título.
+  const cards = [...grid.children];
+  const sort = () => {
+    const dir = orden.value === 'asc' ? 1 : -1;
+    grid.append(...[...cards].sort((a, b) => dir * a.dataset.date.localeCompare(b.dataset.date)));
+  };
+  orden.value = new URLSearchParams(location.search).get('orden') === 'asc' ? 'asc' : 'desc';
+  orden.addEventListener('change', () => {
+    sort();
+    const url = new URL(location.href);
+    orden.value === 'asc' ? url.searchParams.set('orden', 'asc') : url.searchParams.delete('orden');
+    history.replaceState(null, '', url);
+  });
+  sort();
   const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   fetch('decks.json').then(r => r.json()).then(decks => {
     const index = Object.fromEntries(decks.map(d => [d.slug, {

@@ -169,18 +169,22 @@ def main():
     used = set()
     sources = [p for p in (ROOT / "decks").iterdir() if p.is_dir() or p.suffix == ".pdf"]
     decks = [build_deck(p, used) for p in sorted(sources)]
+    # Más recientes primero; a igual fecha, por título.
+    decks.sort(key=lambda d: slugify(d["title"]))
     decks.sort(key=lambda d: d["date"], reverse=True)
     (OUT / "decks.json").write_text(json.dumps(decks, ensure_ascii=False), encoding="utf-8")
 
     cats = "".join(f"<option>{E(c)}</option>" for c in sorted({d["category"] for d in decks}))
     cards = "".join(
-        f'<a class="card" data-slug="{d["slug"]}" href="d/{d["slug"]}/">'
+        f'<a class="card" data-slug="{d["slug"]}" data-date="{E(d["date"])}" href="d/{d["slug"]}/">'
         f'<img loading="lazy" alt="" src="d/{d["slug"]}/1.jpg"><strong>{E(d["title"])}</strong>'
-        f'<span class="muted">{E(d["category"])} · {d["n"]} diapositivas</span></a>'
+        f'<span class="muted">{E(d["date"])} · {E(d["category"])} · {d["n"]} diapositivas</span></a>'
         for d in decks)
     body = f"""<header><h1>{E(CFG['titulo'])}</h1><p>{E(CFG['autor'])}. {E(CFG['bio'])}</p></header>
 <main><div class="filters"><input id="q" type="search" placeholder="Buscar en títulos y contenido">
-<select id="cat"><option value="">Todas las categorías</option>{cats}</select></div>
+<select id="cat"><option value="">Todas las categorías</option>{cats}</select>
+<select id="orden" aria-label="Ordenar por fecha"><option value="desc">Más recientes primero</option>
+<option value="asc">Más antiguas primero</option></select></div>
 <div class="grid">{cards}</div></main>"""
     (OUT / "index.html").write_text(page(CFG["titulo"], body, ""), encoding="utf-8")
     print(f"{len(decks)} presentaciones generadas en {OUT}")
